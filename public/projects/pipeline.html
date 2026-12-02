@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해외 바이어 파이프라인 관리 | Yui</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --navy:#0E2240; --ink:#1E2B3F; --sub:#5B6B82; --line:#DCE3EE; --bg:#F5F7FB;
+    --blue:#2563EB; --green:#16A34A; --amber:#D97706; --red:#DC2626; --gray:#94A3B8;
+  }
+  html,body{margin:0;height:100%;background:#0B1A31;}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden;
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  #wrap{position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
+    background:var(--bg);color:var(--navy);overflow:hidden;letter-spacing:-0.01em;word-break:keep-all;}
+  .scene{position:absolute;inset:0;opacity:0;pointer-events:none;}
+  .brand{position:absolute;left:80px;top:40px;font-size:22px;font-weight:600;color:var(--sub);letter-spacing:0.02em;}
+  .brand b{color:var(--blue);}
+  h2.title{position:absolute;left:80px;top:78px;margin:0;font-size:54px;font-weight:800;}
+  p.lead{position:absolute;left:80px;top:150px;margin:0;font-size:28px;color:var(--sub);font-weight:500;}
+  .tag{display:inline-block;font-size:17px;font-weight:700;color:var(--amber);border:2px solid #F3C27A;
+    background:#FFF7EA;border-radius:8px;padding:1px 9px;vertical-align:middle;letter-spacing:0;}
+
+  /* ---------- Scene 1 ---------- */
+  #s1 .kicker{position:absolute;left:120px;top:250px;font-size:26px;font-weight:700;color:var(--blue);letter-spacing:0.08em;}
+  #s1 h1{position:absolute;left:120px;top:300px;margin:0;font-size:96px;font-weight:800;line-height:1.1;}
+  #s1 .desc{position:absolute;left:120px;top:432px;width:1000px;margin:0;font-size:34px;line-height:1.5;color:var(--ink);font-weight:500;}
+  #s1 .stats{position:absolute;left:120px;top:690px;display:flex;gap:28px;}
+  .stat{width:330px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px 32px;box-shadow:0 6px 20px rgba(14,34,64,.06);}
+  .stat .n{font-size:64px;font-weight:800;color:var(--navy);line-height:1;}
+  .stat .n small{font-size:34px;margin-left:4px;}
+  .stat .l{font-size:24px;color:var(--sub);margin-top:14px;font-weight:600;}
+  #s1 .period{position:absolute;left:120px;top:880px;font-size:24px;color:var(--sub);font-weight:600;}
+  #s1 .rail{position:absolute;left:1370px;top:230px;width:430px;height:640px;}
+  .rail .rline{position:absolute;left:28px;top:20px;width:6px;height:600px;background:var(--line);border-radius:3px;}
+  .rail .rfill{position:absolute;left:28px;top:20px;width:6px;height:0;background:linear-gradient(#64748B,#2563EB,#16A34A);border-radius:3px;}
+  .rail .rstep{position:absolute;left:0;display:flex;align-items:center;gap:22px;font-size:28px;font-weight:700;color:var(--ink);}
+  .rail .rdot{width:62px;height:62px;border-radius:50%;background:#fff;border:4px solid var(--line);display:flex;align-items:center;
+    justify-content:center;font-size:22px;font-weight:800;color:var(--gray);box-sizing:border-box;transition:none;}
+
+  /* ---------- Scene 2 : board ---------- */
+  #s2 .legend{position:absolute;right:80px;top:96px;font-size:22px;color:var(--sub);font-weight:600;display:flex;align-items:center;gap:10px;}
+  .col{position:absolute;top:212px;width:236px;height:690px;}
+  .col .head{height:120px;border-radius:18px 18px 0 0;color:#fff;padding:14px 16px 0;box-sizing:border-box;}
+  .col .num{font-size:18px;font-weight:700;opacity:.8;}
+  .col .name{font-size:27px;font-weight:800;margin-top:2px;white-space:nowrap;}
+  .col .body{height:570px;background:#EBEFF6;border-radius:0 0 18px 18px;border:1px solid var(--line);border-top:none;box-sizing:border-box;}
+  .col .badge{position:absolute;right:12px;top:14px;}
+  .count{position:absolute;left:16px;top:78px;font-size:19px;font-weight:700;background:rgba(255,255,255,.22);border-radius:8px;padding:2px 10px;}
+  .arrow{position:absolute;top:248px;width:18px;text-align:center;font-size:22px;color:#AEB9CB;font-weight:800;}
+
+  .card{position:absolute;width:214px;height:172px;background:#fff;border-radius:16px;border:2px solid var(--line);
+    box-sizing:border-box;padding:12px 14px;box-shadow:0 6px 18px rgba(14,34,64,.10);opacity:0;}
+  .card .top{display:flex;justify-content:space-between;align-items:center;}
+  .card .nm{font-size:25px;font-weight:800;}
+  .card .meta{font-size:19px;color:var(--sub);font-weight:600;margin-top:2px;}
+  .card .act{font-size:20px;font-weight:700;color:var(--ink);margin-top:10px;line-height:1.25;height:50px;}
+  .card .act span{color:var(--sub);font-weight:600;font-size:17px;display:block;}
+  .card .foot{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+  .chip{font-size:17px;font-weight:700;border-radius:8px;padding:2px 9px;white-space:nowrap;}
+  .chip.plan{background:#E8F0FF;color:var(--blue);}
+  .chip.today{background:#FFF1DA;color:#B45309;}
+  .chip.done{background:#E3F6E9;color:#15803D;}
+  .chip.wait{background:#EEF2F7;color:#475569;}
+  .chip.stop{background:#FDE8E8;color:#B91C1C;}
+  .dots{display:flex;gap:4px;}
+  .dots i{width:11px;height:11px;border-radius:50%;background:#D6DDE8;display:block;}
+  .dots i.on{background:var(--amber);}
+
+  .rulebar,.keybar{position:absolute;left:80px;right:80px;top:918px;height:62px;border-radius:14px;display:flex;align-items:center;
+    padding:0 26px;font-size:23px;font-weight:600;box-sizing:border-box;}
+  .rulebar{background:#fff;border:1px solid var(--line);color:var(--ink);gap:18px;}
+  .rulebar b{color:var(--blue);}
+  .rulebar .sep{width:2px;height:26px;background:var(--line);}
+  .keybar{background:var(--navy);color:#fff;opacity:0;}
+  .keybar b{color:#7FB0FF;margin-right:14px;}
+
+  /* ---------- Scene 3 ---------- */
+  .tiles{position:absolute;left:80px;top:250px;display:flex;gap:40px;}
+  .tile{width:560px;height:620px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:40px 40px;box-sizing:border-box;
+    box-shadow:0 8px 26px rgba(14,34,64,.07);position:relative;}
+  .tile .no{font-size:24px;font-weight:800;color:var(--blue);}
+  .tile h3{margin:8px 0 14px;font-size:40px;font-weight:800;}
+  .tile p{margin:0;font-size:26px;line-height:1.5;color:var(--ink);font-weight:500;}
+  .tile .vis{position:absolute;left:40px;right:40px;bottom:40px;}
+  .mini{background:#F5F7FB;border:1px solid var(--line);border-radius:14px;padding:16px 18px;}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:700;color:var(--ink);padding:9px 0;}
+  .row + .row{border-top:1px solid var(--line);}
+  .row .k{color:var(--sub);font-weight:600;}
+  .fl{display:flex;align-items:center;gap:12px;}
+  .led{width:16px;height:16px;border-radius:50%;}
+  .wk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .wk div{background:#F5F7FB;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:21px;font-weight:700;padding:12px 0;color:var(--ink);}
+
+  /* ---------- Scene 4 ---------- */
+  .funnel{position:absolute;left:80px;top:250px;width:1200px;}
+  .fr{position:relative;height:84px;display:flex;align-items:center;}
+  .fr .lb{flex:0 0 270px;width:270px;font-size:26px;font-weight:700;color:var(--ink);}
+  .fr .track{position:relative;flex:0 0 640px;width:640px;height:46px;}
+  .fr .bar{position:absolute;left:0;top:0;height:46px;width:0;border-radius:10px;}
+  .fr .tg{position:absolute;top:-8px;height:62px;border-left:3px dashed var(--navy);opacity:0;}
+  .fr .tg span{position:absolute;left:8px;top:-24px;font-size:17px;font-weight:700;color:var(--navy);white-space:nowrap;}
+  .fr .val{margin-left:22px;font-size:30px;font-weight:800;white-space:nowrap;}
+  .fr .val small{font-size:20px;color:var(--sub);font-weight:600;margin-left:8px;}
+  .role{position:absolute;left:1290px;top:250px;width:550px;height:600px;background:var(--navy);color:#fff;border-radius:26px;padding:40px 42px;box-sizing:border-box;}
+  .role h3{margin:0 0 6px;font-size:34px;font-weight:800;}
+  .role .s{font-size:22px;color:#9FB3D1;font-weight:600;margin-bottom:22px;}
+  .role li{font-size:25px;font-weight:600;line-height:1.35;margin:0 0 16px;list-style:none;position:relative;padding-left:30px;}
+  .role li:before{content:"";position:absolute;left:0;top:11px;width:12px;height:12px;border-radius:3px;background:#7FB0FF;}
+  .role ul{margin:0;padding:0;}
+  .src{position:absolute;left:80px;top:900px;font-size:20px;color:var(--sub);font-weight:600;}
+
+  /* ---------- Controls ---------- */
+  .ctrl{position:absolute;left:80px;right:80px;bottom:22px;height:58px;display:flex;align-items:center;gap:16px;}
+  .btn{height:52px;padding:0 22px;border-radius:14px;border:none;background:var(--navy);color:#fff;font:inherit;font-size:22px;font-weight:700;
+    display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);}
+  .btn svg{width:22px;height:22px;fill:currentColor;}
+  .segs{flex:1;display:flex;gap:8px;height:52px;}
+  .seg{position:relative;flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;}
+  .seg .f{position:absolute;left:0;top:0;bottom:0;width:0;background:#DCE7FF;}
+  .seg span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--sub);}
+  .seg.on span{color:var(--navy);}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+  <div class="brand"><b>Yui</b> · 해외영업 프로젝트</div>
+
+  <!-- ===== Scene 1 : Intro ===== -->
+  <section class="scene" id="s1">
+    <div class="kicker" data-in="0.2">PORTFOLIO PROJECT · 해외 B2B 영업</div>
+    <h1 data-in="0.4">해외 바이어<br>파이프라인 관리</h1>
+    <p class="desc" data-in="0.9" style="top:540px">발굴부터 정규 발주까지, 바이어마다 <b>단계 · 다음 액션 · 후속 일정</b>을 기록하고 추적해 기회를 다음 단계로 진전시킨 영업 관리 방식</p>
+    <div class="stats">
+      <div class="stat" data-in="1.6"><div class="n">31<small>개국</small></div><div class="l">바이어 발굴 국가<br>(국내 수출 바이어 포함)</div></div>
+      <div class="stat" data-in="1.9"><div class="n">82<small>곳</small></div><div class="l">발굴한<br>잠재 바이어</div></div>
+      <div class="stat" data-in="2.2"><div class="n">17<small>곳</small></div><div class="l">유효 회신·상담<br>단계로 진전</div></div>
+    </div>
+    <div class="period" data-in="2.6" style="top:932px">K-뷰티 브랜드 PRESENT SKIN 해외 B2B 영업 · 2026년 9월 – 11월</div>
+    <div class="rail" id="rail"><div class="rline"></div><div class="rfill" id="rfill"></div></div>
+  </section>
+
+  <!-- ===== Scene 2 : Pipeline board ===== -->
+  <section class="scene" id="s2">
+    <h2 class="title" data-in="0">바이어 카드가 움직이는 방식</h2>
+    <p class="lead" data-in="0.2">모든 카드에 ‘다음 액션’과 ‘다음 연락일’을 붙여, 연락이 끊기지 않고 다음 단계로 넘어가도록 관리</p>
+    <div class="legend" data-in="0.4"><span class="tag">예시</span> 카드는 실제 관리 규칙을 재현한 가상의 바이어 · 상단 숫자는 누적 실적(11.27 기준)</div>
+    <div id="board"></div>
+    <div class="rulebar" id="rulebar">
+      <span>후속 연락 기준</span><span class="sep"></span>
+      <span>제안 후 <b>5영업일</b> 1차</span><span>→</span><span>이후 <b>7영업일</b> 간격</span><span>→</span><span><b>3회</b> 무응답 시 종료 검토</span>
+      <span class="sep"></span><span>상담 <b>3영업일</b> · 샘플 평가 <b>10영업일</b></span>
+    </div>
+    <div class="keybar" id="keybar"><b>핵심</b>다음 액션이 빈 카드는 남기지 않기 — 무응답 바이어는 정리하고, 반응 있는 바이어에 시간을 집중</div>
+  </section>
+
+  <!-- ===== Scene 3 : How ===== -->
+  <section class="scene" id="s3">
+    <h2 class="title" data-in="0">기회를 놓치지 않게 만든 관리 장치</h2>
+    <p class="lead" data-in="0.2">엑셀 영업관리 시트 하나로 바이어 · 일정 · 주간 실적을 연결</p>
+    <div class="tiles">
+      <div class="tile" data-in="0.5">
+        <div class="no">01</div><h3>바이어 카드</h3>
+        <p>바이어 한 곳을 한 줄로 관리하고<br>단계·우선순위·다음 액션·<br>다음 연락일을 함께 기록</p>
+        <div class="vis"><div class="mini">
+          <div class="row"><span class="k">단계</span><span>회신/상담</span></div>
+          <div class="row"><span class="k">우선순위</span><span style="color:var(--red)">높음</span></div>
+          <div class="row"><span class="k">다음 액션</span><span>샘플 발송</span></div>
+          <div class="row"><span class="k">다음 연락일</span><span>3영업일 후</span></div>
+        </div><div style="margin-top:12px"><span class="tag">예시</span></div></div>
+      </div>
+      <div class="tile" data-in="1.0">
+        <div class="no">02</div><h3>자동 팔로업 리스트</h3>
+        <p>다음 연락일 순으로 자동 정렬<br>지연·오늘·예정을 색으로 구분해<br>매일 먼저 연락할 곳을 확인</p>
+        <div class="vis"><div class="mini">
+          <div class="row"><span class="fl"><i class="led" style="background:var(--red)"></i>바이어 D</span><span class="k">지연 · 2차 후속</span></div>
+          <div class="row"><span class="fl"><i class="led" style="background:var(--amber)"></i>바이어 E</span><span class="k">오늘 · 견적 회신</span></div>
+          <div class="row"><span class="fl"><i class="led" style="background:var(--green)"></i>바이어 F</span><span class="k">예정 · 샘플 피드백</span></div>
+        </div><div style="margin-top:12px"><span class="tag">예시</span></div></div>
+      </div>
+      <div class="tile" data-in="1.5">
+        <div class="no">03</div><h3>금요일 주간 리뷰</h3>
+        <p>매주 금요일 오후 3시<br>주간 활동을 자동 집계해<br>장애요인과 다음 주 계획 정리</p>
+        <div class="vis"><div class="wk">
+          <div>발굴</div><div>제안</div><div>회신</div><div>샘플</div><div>견적</div><div>PO</div>
+        </div><div style="margin-top:16px;font-size:21px;font-weight:600;color:var(--sub)">+ 8주 목표 대비 달성률 자동 계산</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Scene 4 : Results ===== -->
+  <section class="scene" id="s4">
+    <h2 class="title" data-in="0">결과: 발굴·제안·상담 단계 목표 2배 이상 달성</h2>
+    <p class="lead" data-in="0.2">8주 목표 대비 누적 실적 · 점선은 목표치</p>
+    <div class="funnel" id="funnel"></div>
+    <div class="role" data-in="0.8">
+      <h3>담당 역할</h3>
+      <div class="s">발굴부터 주문 등록까지 직접 진행</div>
+      <ul>
+        <li>국가·채널별 잠재 바이어 리서치와 발굴</li>
+        <li>바이어 맞춤 영문 제안서·가격표 발송</li>
+        <li>후속 일정과 다음 액션 관리, 상담 진행</li>
+        <li>관심 제품 정리, 샘플·견적 대응</li>
+        <li>PO 등록과 금요일 주간 KPI 리뷰</li>
+      </ul>
+    </div>
+    <div class="src" data-in="1.4">출처: 본인 영업관리 시트(2026.11.27 기준 누적) · 고객사명, 담당자, 거래 금액은 비공개 · 정규 발주에는 기존 거래처 재발주 포함</div>
+  </section>
+
+  <!-- ===== Controls ===== -->
+  <div class="ctrl">
+    <button class="btn" id="play"></button>
+    <button class="btn ghost" id="restart"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>처음부터</button>
+    <div class="segs" id="segs"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  const prog=(t,a,d)=>ease(clamp((t-a)/d));
+
+  /* ---------- scenes ---------- */
+  const SCENES=[
+    {id:'s1',label:'소개',start:0,end:7},
+    {id:'s2',label:'파이프라인 관리',start:7,end:33},
+    {id:'s3',label:'관리 방식',start:33,end:42},
+    {id:'s4',label:'결과',start:42,end:53}
+  ];
+  const TOTAL=53;
+
+  /* ---------- scene 1 rail ---------- */
+  const STAGES=['잠재 바이어 발굴','맞춤 제안','후속 연락','상담','견적·샘플','테스트 오더','정규 발주'];
+  const COLORS=['#64748B','#4F5F8F','#3B5BDB','#2563EB','#0891B2','#0D9488','#16A34A'];
+  const rail=$('#rail'), railDots=[];
+  STAGES.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='rstep';d.style.top=(i*96)+'px';
+    d.innerHTML='<div class="rdot">'+String(i+1).padStart(2,'0')+'</div><span>'+s+'</span>';
+    rail.appendChild(d);railDots.push(d.firstChild);
+  });
+
+  /* ---------- scene 2 board ---------- */
+  const board=$('#board');
+  const COLW=236,GAP=18,X0=80,BODY_TOP=212+120;
+  const COUNTS=['82곳','81곳','규칙 관리','17곳','샘플 3 · 견적 1','유상 1건','3건'];
+  const colEls=[];
+  STAGES.forEach((s,i)=>{
+    const c=document.createElement('div');c.className='col';c.style.left=(X0+i*(COLW+GAP))+'px';
+    c.innerHTML='<div class="head" style="background:'+COLORS[i]+'"><div class="num">'+String(i+1).padStart(2,'0')+'</div>'+
+      '<div class="name">'+s+'</div></div><div class="body"></div>';
+    const cnt=document.createElement('div');cnt.className='count';cnt.textContent=COUNTS[i];
+    c.querySelector('.head').style.position='relative';
+    c.querySelector('.head').appendChild(cnt);
+    board.appendChild(c);colEls.push({el:c,cnt});
+  });
+
+  // Example buyer cards: steps in scene-local seconds
+  const CARDS=[
+    {name:'바이어 A',meta:'유럽 · 유통사',lane:0,steps:[
+      {t:0.8, col:0,a:'맞춤 제안서 발송',s:['plan','예정 · 내일']},
+      {t:2.0, col:0,a:'맞춤 제안서 발송',s:['done','완료 ✓']},
+      {t:2.8, col:1,a:'1차 후속 연락',s:['plan','5영업일 후']},
+      {t:4.8, col:2,a:'회신 확인 · 상담 제안',s:['today','오늘'],fu:1},
+      {t:6.0, col:2,a:'회신 확인 · 상담 제안',s:['done','회신 ✓'],fu:1},
+      {t:6.8, col:3,a:'관심 제품 정리 · 샘플 발송',s:['plan','3영업일 내']},
+      {t:8.6, col:3,a:'관심 제품 정리 · 샘플 발송',s:['done','발송 ✓']},
+      {t:9.4, col:4,a:'샘플 평가 확인 · 견적 협의',s:['plan','10영업일 후']},
+      {t:11.8,col:5,a:'출고 · 입금 확인',s:['today','진행 중']},
+      {t:14.2,col:6,a:'다음 발주 주기 관리',s:['done','발주 ✓']}
+    ]},
+    {name:'바이어 B',meta:'아시아 · 이커머스',lane:1,steps:[
+      {t:1.4, col:0,a:'맞춤 제안서 발송',s:['plan','예정 · 내일']},
+      {t:3.4, col:1,a:'1차 후속 연락',s:['plan','5영업일 후']},
+      {t:5.4, col:2,a:'1차 후속 · 무응답',s:['wait','7영업일 후 재연락'],fu:1},
+      {t:7.6, col:2,a:'2차 후속 연락',s:['today','오늘'],fu:2},
+      {t:8.8, col:2,a:'2차 후속 연락',s:['done','회신 ✓'],fu:2},
+      {t:9.8, col:3,a:'샘플 요청 대응',s:['plan','3영업일 내']},
+      {t:12.0,col:4,a:'샘플 평가 피드백 확인',s:['plan','10영업일 후']}
+    ]},
+    {name:'바이어 C',meta:'중동 · 리테일 체인',lane:2,steps:[
+      {t:2.0, col:0,a:'맞춤 제안서 발송',s:['plan','예정 · 내일']},
+      {t:4.0, col:1,a:'1차 후속 연락',s:['plan','5영업일 후']},
+      {t:6.2, col:2,a:'1차 후속 · 무응답',s:['wait','7영업일 후 재연락'],fu:1},
+      {t:8.4, col:2,a:'2차 후속 · 무응답',s:['wait','7영업일 후 재연락'],fu:2},
+      {t:10.6,col:2,a:'3차 후속 · 무응답',s:['stop','종료 검토'],fu:3},
+      {t:12.6,col:2,a:'보류 전환<span>반응 있는 바이어에 집중</span>',s:['wait','정리 완료'],fu:3,dim:true}
+    ]}
+  ];
+  CARDS.forEach(c=>{
+    const el=document.createElement('div');el.className='card';
+    el.innerHTML='<div class="top"><span class="nm">'+c.name+'</span><span class="tag">예시</span></div>'+
+      '<div class="meta">'+c.meta+'</div><div class="act"></div>'+
+      '<div class="foot"><span class="chip"></span><span class="dots"><i></i><i></i><i></i></span></div>';
+    board.appendChild(el);c.el=el;c.act=el.querySelector('.act');c.chip=el.querySelector('.chip');
+    c.dots=[...el.querySelectorAll('.dots i')];c.dotsWrap=el.querySelector('.dots');c.last=-1;
+  });
+  const colX=i=>X0+i*(COLW+GAP)+11;
+  const laneY=l=>BODY_TOP+14+l*190;
+
+  /* ---------- scene 4 funnel ---------- */
+  const FUN=[
+    {l:'잠재 바이어 발굴',v:82,u:'곳',g:40},
+    {l:'맞춤 제안 발송',v:81,u:'곳',g:30},
+    {l:'유효 회신·상담',v:17,u:'곳',g:8},
+    {l:'샘플 발송',v:3,u:'곳'},
+    {l:'견적 제출',v:1,u:'곳'},
+    {l:'유상 테스트 오더',v:1,u:'건'},
+    {l:'정규 발주',v:3,u:'건',note:'신규 1 · 기존 재발주 2'}
+  ];
+  const fun=$('#funnel'),MAXW=640,MAXV=82;
+  FUN.forEach((f,i)=>{
+    const r=document.createElement('div');r.className='fr';
+    const w=Math.max(14,f.v/MAXV*MAXW);
+    r.innerHTML='<div class="lb">'+f.l+'</div><div class="track"><div class="bar" style="background:'+COLORS[i]+'"></div>'+
+      (f.g?'<div class="tg" style="left:'+(f.g/MAXV*MAXW)+'px"><span>목표 '+f.g+'</span></div>':'')+
+      '</div><div class="val">'+f.v+f.u+(f.g?'<small>'+Math.round(f.v/f.g*100)+'%</small>':'')+(f.note?'<small>'+f.note+'</small>':'')+'</div>';
+    fun.appendChild(r);f.bar=r.querySelector('.bar');f.tg=r.querySelector('.tg');f.val=r.querySelector('.val');f.w=w;f.row=r;
+  });
+
+  /* ---------- controls ---------- */
+  const segs=$('#segs');
+  SCENES.forEach(s=>{
+    const d=document.createElement('div');d.className='seg';d.innerHTML='<div class="f"></div><span>'+s.label+'</span>';
+    d.onclick=()=>{t=s.start+0.001;render();};segs.appendChild(d);s.seg=d;s.fill=d.firstChild;
+  });
+  const ICON_PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>일시정지';
+  const ICON_PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>재생';
+
+  /* ---------- render ---------- */
+  let t=0,playing=true,lastTs=null;
+  const q=new URLSearchParams(location.search);
+  if(q.has('t')){t=parseFloat(q.get('t'))||0;}
+  if(q.has('paused')){playing=false;}
+
+  function entrance(scene,lt){
+    scene.querySelectorAll('[data-in]').forEach(e=>{
+      const p=prog(lt,parseFloat(e.dataset.in),0.6);
+      e.style.opacity=p;e.style.transform='translateY('+((1-p)*26)+'px)';
+    });
+  }
+  function render(){
+    SCENES.forEach((s,i)=>{
+      const el=document.getElementById(s.id);
+      const lt=t-s.start;
+      let o=0;
+      if(t>=s.start-0.0001&&t<s.end){
+        o=Math.min(prog(lt,0,0.5)+(i===0?1:0),1);
+        if(i===SCENES.length-1)o=Math.min(o,1-prog(t,s.end-0.6,0.6));
+        else o=Math.min(o,1-prog(t,s.end-0.4,0.4));
+        if(i===0&&t<0.6)o=1;
+      }
+      el.style.opacity=o;
+      if(o>0)SCENE_FN[i](lt,el);
+      s.seg.classList.toggle('on',t>=s.start&&t<s.end);
+      s.fill.style.width=(clamp((t-s.start)/(s.end-s.start))*100)+'%';
+    });
+    $('#play').innerHTML=playing?ICON_PAUSE:ICON_PLAY;
+  }
+  const SCENE_FN=[
+    function(lt,el){
+      entrance(el,lt);
+      const p=prog(lt,0.6,4.2);
+      $('#rfill').style.height=(p*600)+'px';
+      railDots.forEach((d,i)=>{
+        const on=p*6.2>=i;
+        d.style.borderColor=on?COLORS[i]:'#DCE3EE';d.style.background=on?COLORS[i]:'#fff';d.style.color=on?'#fff':'#94A3B8';
+      });
+    },
+    function(lt,el){
+      entrance(el,lt);
+      colEls.forEach((c,i)=>{
+        const p=prog(lt,0.3+i*0.08,0.5);c.el.style.opacity=p;c.el.style.transform='translateY('+((1-p)*20)+'px)';
+      });
+      CARDS.forEach(c=>{
+        let idx=-1;c.steps.forEach((s,i)=>{if(lt>=s.t)idx=i;});
+        if(idx<0){c.el.style.opacity=0;return;}
+        const st=c.steps[idx],prev=c.steps[Math.max(0,idx-1)];
+        let x=colX(st.col);
+        if(idx>0&&prev.col!==st.col){const p=prog(lt,st.t,0.7);x=colX(prev.col)+(colX(st.col)-colX(prev.col))*p;}
+        const appear=prog(lt,c.steps[0].t,0.5);
+        c.el.style.left=x+'px';c.el.style.top=(laneY(c.lane)+(1-appear)*20)+'px';
+        c.el.style.opacity=appear*(st.dim?0.55:1);
+        c.el.style.filter=st.dim?'grayscale(1)':'none';
+        if(c.last!==idx){
+          c.act.innerHTML=st.a;c.chip.className='chip '+st.s[0];c.chip.textContent=st.s[1];
+          c.dotsWrap.style.visibility=st.fu?'visible':'hidden';
+          c.dots.forEach((d,i)=>d.classList.toggle('on',(st.fu||0)>i));
+          c.last=idx;
+        }
+        const flash=1-clamp((lt-st.t)/0.9);
+        const bc=st.s[0]==='done'?'22,163,74':st.s[0]==='today'?'217,119,6':st.s[0]==='stop'?'220,38,38':'37,99,235';
+        c.el.style.borderColor=flash>0?'rgba('+bc+','+(0.25+0.75*flash)+')':'#DCE3EE';
+        c.el.style.boxShadow=flash>0?'0 0 0 '+(6*flash)+'px rgba('+bc+',.18), 0 6px 18px rgba(14,34,64,.10)':'0 6px 18px rgba(14,34,64,.10)';
+      });
+      const k=prog(lt,16.5,0.6);
+      $('#keybar').style.opacity=k;$('#rulebar').style.opacity=1-k;
+      $('#rulebar').style.transform='translateY('+(-k*10)+'px)';
+      if(lt<16.5)$('#rulebar').style.opacity=prog(lt,0.8,0.6);
+    },
+    function(lt,el){entrance(el,lt);},
+    function(lt,el){
+      entrance(el,lt);
+      FUN.forEach((f,i)=>{
+        const p=prog(lt,0.6+i*0.35,0.9);
+        f.row.style.opacity=prog(lt,0.4+i*0.35,0.4);
+        f.bar.style.width=(f.w*p)+'px';
+        if(f.tg)f.tg.style.opacity=prog(lt,0.4+i*0.35,0.4);
+        f.val.style.opacity=prog(lt,1.1+i*0.35,0.4);
+      });
+    }
+  ];
+
+  function tick(ts){
+    if(lastTs!==null&&playing){t+=(ts-lastTs)/1000;if(t>=TOTAL)t=0;}
+    lastTs=ts;render();requestAnimationFrame(tick);
+  }
+  function toggle(){playing=!playing;render();}
+  $('#play').onclick=toggle;
+  $('#restart').onclick=()=>{t=0;playing=true;render();};
+  document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle();}});
+
+  /* ---------- scale to fit (16:9) ---------- */
+  function fit(){
+    const s=Math.min(innerWidth/1920,innerHeight/1080);
+    const w=$('#wrap');w.style.width=(1920*s)+'px';w.style.height=(1080*s)+'px';
+    $('#stage').style.transform='scale('+s+')';
+  }
+  addEventListener('resize',fit);fit();render();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
