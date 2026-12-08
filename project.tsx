@@ -1,0 +1,438 @@
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
+import { useLocale } from 'next-intl';
+import { projectsData } from '@/lib/data';
+
+type ProjectProps = (typeof projectsData)[number] & { index: number };
+
+// 프로젝트 번호로 찾을 파일 확장자 (앞에서부터 차례로 시도)
+const EXTS = ['mp4', 'webm', 'png', 'jpg', 'jpeg', 'webp', 'gif'];
+
+// 구글 드라이브 공유 링크 → 이미지 주소. 그 외(/로 시작하는 GitHub 경로, 다른 주소)는 그대로
+function toImg(url: string): string {
+  const m = url.match(/\/(?:file\/)?d\/([a-zA-Z0-9_-]{10,})/) || url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  return url.includes('google.com') && m ? `https://lh3.googleusercontent.com/d/${m[1]}` : url;
+}
+
+// description 칸에 ## / - / > 로 구조를 쓰면 상세 화면에 섹션형으로 표시됨
+const isStructured = (t?: string) => !!t && /^(##|-|>) /m.test(t);
+
+// 카드에 보일 짧은 요약: 첫 섹션(##, -) 앞에 쓴 일반 문장만 사용 (성과 칩 줄은 순서와 상관없이 제외)
+function summarize(text: string): string {
+  const intro: string[] = [];
+  for (const l of text.split(/\n/).map((x) => x.trim()).filter(Boolean)) {
+    if (/^(##|-) /.test(l)) break;
+    if (l.startsWith('> ') || l.startsWith('# ')) continue; // 성과 문구·성과 칩 줄은 요약에서 제외
+    intro.push(l);
+  }
+  return intro.join(' ').replace(/\*\*/g, '');
+}
+
+// "# 한 줄" = 면접관이 가장 궁금한 '그래서 뭘 해냈나'를 숫자 위에 작게 보여주는 문구
+function headlineOf(text: string): string {
+  const l = text.split(/\n/).map((x) => x.trim()).find((x) => x.startsWith('# '));
+  return l ? l.slice(2).replace(/\*\*/g, '') : '';
+}
+
+// 카드에 보일 핵심 성과: "> 키워드 | 값" 줄을 작은 칩으로
+function metricsOf(text: string): { value: string; label: string }[] {
+  return text
+    .split(/\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith('> '))
+    .map((l) => {
+      const [label, ...rest] = l.slice(2).split('|');
+      return rest.length ? { label: label.trim(), value: rest.join('|').trim() } : { label: '', value: label.trim() };
+    });
+}
+
+// 문장 안의 **숫자·핵심어**를 형광펜처럼 강조
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+      <strong key={i} className="rounded bg-amber-200/70 px-1 font-semibold text-gray-900 dark:bg-amber-300/20 dark:text-white">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
+// 시트의 detail 칸 글을 섹션형으로 변환
+//  ## 제목        → 번호가 붙은 섹션 (예: 맥락과 목표 / 판단과 실행 / 변화와 성과)
+//  - 내용         → 목록 (문장 안 **강조** 가능)
+//  > 키워드 | 값  → 큰 숫자 성과 카드 (예: > 시간 | 약 3일 → 하루)
+//  ![설명](주소)  → 사진(손필기 등). 연속으로 쓰면 나란히 표시, 누르면 원본이 새 창으로 열림
+//  그 외 줄       → 일반 문단
+function renderDetail(text: string): ReactNode {
+  type Section = { title?: string; nodes: ReactNode[] };
+  const sections: Section[] = [{ nodes: [] }];
+  let bullets: string[] = [];
+  let metrics: { value: string; label: string }[] = [];
+  let images: { src: string; alt: string }[] = [];
+  const cur = () => sections[sections.length - 1];
+
+  const flush = () => {
+    const nodes = cur().nodes;
+    if (bullets.length) {
+      nodes.push(
+        <ul key={`u${nodes.length}`} className="space-y-4">
+          {bullets.map((b, i) => {
+            const at = b.indexOf(' · ');
+            const label = at > 0 ? b.slice(0, at) : '';
+            const body = at > 0 ? b.slice(at + 3) : b;
+            return (
+              <li key={i} className="flex gap-3">
+                <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400 dark:bg-white/40" />
+                <div>
+                  {label && <div className="font-medium text-gray-900 dark:text-white">{inline(label)}</div>}
+                  <div>{inline(body)}</div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>,
+      );
+      bullets = [];
+    }
+    if (metrics.length) {
+      nodes.push(
+        <div key={`m${nodes.length}`} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {metrics.map((m, i) => (
+            <div key={i} className="rounded-xl border border-black/10 bg-gray-50 p-4 dark:border-white/10 dark:bg-white/5">
+              {m.label && <div className="text-sm font-medium text-gray-600 dark:text-white/70">{m.label}</div>}
+              <div className="mt-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{m.value}</div>
+            </div>
+          ))}
+        </div>,
+      );
+      metrics = [];
+    }
+    if (images.length) {
+      nodes.push(
+        <div key={`i${nodes.length}`} className={`grid grid-cols-1 gap-4 ${images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+          {images.map((im, i) => (
+            <figure key={i}>
+              <a href={im.src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-black/10 bg-white dark:border-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={im.src} alt={im.alt} loading="lazy" className="w-full h-auto" />
+              </a>
+              {im.alt && <figcaption className="mt-2 text-sm leading-6 text-gray-500 dark:text-white/60">{im.alt}</figcaption>}
+            </figure>
+          ))}
+        </div>,
+      );
+      images = [];
+    }
+  };
+
+  text
+    .split(/\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .forEach((l) => {
+      const img = l.match(/^!\[(.*?)\]\((.+)\)$/);
+      if (img) {
+        if (bullets.length || metrics.length) flush();
+        return void images.push({ src: toImg(img[2].trim()), alt: img[1].trim() });
+      }
+      if (l.startsWith('- ')) {
+        if (metrics.length || images.length) flush();
+        return void bullets.push(l.slice(2));
+      }
+      if (l.startsWith('# ')) {
+        flush();
+        return void cur().nodes.push(
+          <p key={`k${cur().nodes.length}`} className="!mb-[-0.5rem] text-sm font-medium leading-6 text-gray-500 dark:text-white/60">
+            {inline(l.slice(2))}
+          </p>,
+        );
+      }
+      if (l.startsWith('> ')) {
+        if (bullets.length || images.length) flush();
+        const [label, ...rest] = l.slice(2).split('|');
+        return void metrics.push(rest.length ? { label: label.trim(), value: rest.join('|').trim() } : { label: '', value: label.trim() });
+      }
+      flush();
+      if (l.startsWith('## ')) sections.push({ title: l.slice(3), nodes: [] });
+      else cur().nodes.push(<p key={`p${cur().nodes.length}`}>{inline(l)}</p>);
+    });
+  flush();
+
+  let n = 0;
+  return (
+    <div className="space-y-10">
+      {sections
+        .filter((sec) => sec.title || sec.nodes.length)
+        .map((sec, i) => (
+          <section key={i} className={i > 0 ? 'border-t border-black/10 pt-8 dark:border-white/10' : ''}>
+            {sec.title && (
+              <h3 className="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-sm text-white dark:bg-white dark:text-gray-900">
+                  {++n}
+                </span>
+                {sec.title}
+              </h3>
+            )}
+            <div className={`space-y-4 text-base leading-8 text-gray-700 dark:text-white/80 sm:text-[17px] ${sec.title ? 'mt-4 sm:pl-10' : ''}`}>{sec.nodes}</div>
+          </section>
+        ))}
+    </div>
+  );
+}
+
+// 카드를 클릭하면 뜨는 상세 화면: 위쪽 영상은 계속 재생되고, 아래 내용만 스크롤됨
+function ProjectModal({
+  src, kind, title, description, tags, detail, onClose, ko,
+}: { src: string; kind: 'video' | 'image' | 'none'; title: string; description: string; tags: string[]; detail?: string; onClose: () => void; ko: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  const toggleMute = () => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+  };
+
+  const btn = 'absolute top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80';
+  const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+  return (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 backdrop-blur-sm sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-3xl flex-col overflow-hidden bg-white text-gray-900 shadow-2xl dark:bg-gray-900 dark:text-white/90 sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {kind === 'none' ? (
+          <div className="flex shrink-0 justify-end px-3 pt-3">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={ko ? '닫기' : 'Close'}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-800 transition hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+            >
+              <svg {...icon}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
+          </div>
+        ) : (
+          <div className="relative shrink-0 bg-black">
+            {kind === 'video' ? (
+              <video
+                ref={ref}
+                src={src}
+                autoPlay
+                loop
+                playsInline
+                controls
+                onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+                className="mx-auto max-h-[38vh] w-full object-contain sm:max-h-[50vh]"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={src} alt={title} className="mx-auto max-h-[38vh] w-full object-contain sm:max-h-[50vh]" />
+            )}
+            {kind === 'video' && (
+              <button type="button" onClick={toggleMute} aria-label={muted ? (ko ? '소리 켜기' : 'Unmute') : ko ? '음소거' : 'Mute'} className={`${btn} left-3`}>
+                {muted ? (
+                  <svg {...icon}><path d="M11 5 6 9H2v6h4l5 4V5z" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>
+                ) : (
+                  <svg {...icon}><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></svg>
+                )}
+              </button>
+            )}
+            <button type="button" onClick={onClose} aria-label={ko ? '닫기' : 'Close'} className={`${btn} right-3`}>
+              <svg {...icon}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+            </button>
+          </div>
+        )}
+        <div className="flex-1 overflow-y-auto overscroll-contain scroll-smooth px-6 py-6 pb-12 sm:px-10 sm:py-8 sm:pb-14">
+          <h2 className="text-2xl font-semibold leading-snug">{title}</h2>
+          {tags.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <span key={t} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 dark:bg-white/10 dark:text-white/80">{t}</span>
+              ))}
+            </div>
+          )}
+          {description && <p className="mt-4 text-lg leading-8 text-gray-700 dark:text-white/80">{description}</p>}
+          {detail && <div className={description ? 'mt-8 border-t border-black/10 pt-8 dark:border-white/10' : 'mt-6'}>{renderDetail(detail)}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Project({ id, translations, tags, imageUrl, imageLink, index }: ProjectProps) {
+  const locale = useLocale() as 'en' | 'ko';
+  const { title, description: rawDescription, detail: rawDetail } = translations[locale];
+  // 구조가 적힌 description은 카드에는 요약만, 상세 화면에는 전체를 섹션형으로 보여줌
+  const structured = isStructured(rawDescription);
+  const description = structured ? summarize(rawDescription) : rawDescription;
+  const detail = rawDetail || (structured ? rawDescription : undefined);
+  const chips = structured ? metricsOf(rawDescription) : [];
+  const headline = structured ? headlineOf(rawDescription) : '';
+  // 미리보기 후보: 시트 image 칸이 있으면 그것, 없으면 public/projects/<번호>.mp4·.png·.jpg … 순서로 찾음
+  const candidates = useMemo(() => {
+    if (imageUrl) return [imageUrl];
+    if (id) return EXTS.map((ext) => `/projects/${id}.${ext}`);
+    return [];
+  }, [imageUrl, id]);
+  const [tryIndex, setTryIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  // 화면이 준비된 뒤에 파일을 찾아야 '없는 파일'을 제대로 감지할 수 있음
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const waiting = !mounted && candidates.length > 0;
+  const current = mounted ? candidates[tryIndex] : undefined;
+  const tryNext = () => setTryIndex((i) => i + 1);
+  const src = typeof current === 'string' ? current : '';
+  const isVideo = /\.(mp4|webm)(\?|$)/i.test(src);
+  const isGif = /\.gif(\?|$)/i.test(src);
+  // 영상·태그 카드는 16:9 비율로 잘림 없이 보여주고, 정지 이미지 카드만 기존 높이(스크롤 효과) 유지
+  const isStaticImage = !!current && !isVideo;
+  // 영상이 있거나 상세 내용(##…)이 있으면 카드를 눌러 상세 화면을 열 수 있음
+  const canOpen = isVideo || !!detail;
+
+  const card = (
+    <motion.article
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ delay: 0.06 * (index % 2) }}
+      whileHover={{ y: -6 }}
+      className={`group h-full flex flex-col ${canOpen ? 'cursor-pointer' : ''}`}
+      {...(canOpen
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-label': title,
+            onClick: () => setOpen(true),
+            onKeyDown: (e: ReactKeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && setOpen(true),
+          }
+        : {})}
+    >
+      {/* 미리보기: 이미지가 있으면 마우스를 올렸을 때 천천히 아래로 스크롤, 없으면 태그가 흐르는 띠 */}
+      <div
+        className={`relative ${isStaticImage ? 'h-44 sm:h-48' : 'aspect-video'} overflow-hidden rounded-2xl border border-black/10 bg-gray-100 dark:bg-white/5 dark:border-white/10`}
+      >
+        {waiting ? null : isVideo ? (
+          // 움직이는 미리보기: 짧은 화면 녹화 영상(.mp4/.webm)을 소리 없이 반복 재생
+          <video
+            key={src}
+            src={src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onError={tryNext}
+            aria-label={title}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+        ) : current ? (
+          <Image
+            key={src || 'static'}
+            src={current}
+            {...(typeof current === 'string' ? { width: 1200, height: 800, sizes: '(max-width: 640px) 100vw, 420px' } : {})}
+            unoptimized={isGif}
+            onError={tryNext}
+            alt={title}
+            quality={90}
+            className="w-full h-auto object-cover object-top transition-transform duration-[4000ms] ease-in-out group-hover:-translate-y-[calc(100%-12rem)] motion-reduce:transition-none"
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden">
+            {[0, 1].map((row) => (
+              <div
+                key={row}
+                className={`flex w-max gap-3 animate-marquee motion-reduce:animate-none ${row === 1 ? '[animation-direction:reverse]' : ''}`}
+              >
+                {[...tags, ...tags, ...tags, ...tags].map((tag, i) => (
+                  <span
+                    key={`${row}-${i}`}
+                    className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm text-gray-700 shadow-sm dark:bg-white/10 dark:text-white/80"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+        {canOpen && (
+          <span className="pointer-events-none absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-80 transition group-hover:opacity-100">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+          </span>
+        )}
+      </div>
+      <h3 className="mt-3 text-lg font-medium group-hover:underline underline-offset-4">{title}</h3>
+      {description && (
+        <p
+          className="mt-1 text-gray-600 leading-relaxed dark:text-white/70"
+          style={structured ? { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : undefined}
+        >
+          {description}
+        </p>
+      )}
+      {chips.length > 0 && (
+        <p className="mt-3 text-xs font-medium text-gray-500 dark:text-white/60">{headline || (locale === 'ko' ? '핵심 성과' : 'Key results')}</p>
+      )}
+      {chips.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {chips.map((c, i) => (
+            <span key={i} className="rounded-lg bg-gray-100 px-2.5 py-1 text-sm dark:bg-white/10">
+              {c.label && <span className="mr-1.5 text-gray-600 dark:text-white/70">{c.label}</span>}
+              <b className="font-semibold text-gray-900 dark:text-white">{c.value}</b>
+            </span>
+          ))}
+        </div>
+      )}
+    </motion.article>
+  );
+
+  const modal =
+    open && canOpen && mounted
+      ? createPortal(
+          <ProjectModal src={src} kind={isVideo ? 'video' : src ? 'image' : 'none'} title={title} description={structured && !rawDetail ? '' : description} tags={tags} detail={detail} ko={locale === 'ko'} onClose={() => setOpen(false)} />,
+          document.body,
+        )
+      : null;
+
+  // 상세 화면이 열리는 카드는 링크로 감싸지 않음
+  if (imageLink && !canOpen) {
+    return (
+      <a href={imageLink} target="_blank" rel="noreferrer" className="block h-full">
+        {card}
+      </a>
+    );
+  }
+  return (
+    <>
+      {card}
+      {modal}
+    </>
+  );
+}
