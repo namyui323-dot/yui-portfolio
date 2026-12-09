@@ -84,7 +84,7 @@ const NOTES: Note[] = [
     desc: { en: 'ATP binding, hydrolysis and the power stroke.', ko: 'ATP 결합, 가수분해, power stroke.' } },
   { id: 'heart-structure', src: `${P}hw-blood-heart-structure.png`, kind: 'annotated',
     title: { en: 'Structure of the heart', ko: '심장의 구조' },
-    desc: { en: 'Four chambers and the septum, annotated on lecture text.', ko: '4개의 방과 중격 (강의 텍스트 위에 필기).' } },
+    desc: { en: 'Four chambers and the septum.', ko: '4개의 방과 중격.' } },
   { id: 'blood-flow', src: `${P}hw-blood-flow.png`, kind: 'hw',
     title: { en: 'Blood flow through the heart', ko: '심장 내 혈류 경로' },
     desc: { en: 'Body → right heart → lungs → left heart → body.', ko: '몸 → 우심 → 폐 → 좌심 → 몸.' } },
@@ -106,12 +106,6 @@ const NOTES: Note[] = [
 ];
 const noteById = (id: string) => NOTES.find((n) => n.id === id)!;
 const indexOfNote = (id: string) => NOTES.findIndex((n) => n.id === id);
-
-const KIND_LABEL: Record<NoteKind, L10n> = {
-  hw: { en: 'Handwritten notes', ko: '직접 필기' },
-  annotated: { en: 'Annotated lecture text', ko: '강의 텍스트 위 필기' },
-  diagram: { en: 'Concept diagram', ko: '개념도' },
-};
 
 /* ------------------------------------------------------------------ */
 /* 학습 분야 (Knowledge Map)                                           */
@@ -315,12 +309,6 @@ function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
   );
 }
 
-const kindStyle: Record<NoteKind, string> = {
-  hw: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-white/70',
-  annotated: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-white/70',
-  diagram: 'bg-blue-50 text-blue-700 dark:bg-blue-400/15 dark:text-blue-200',
-};
-
 /* ------------------------------------------------------------------ */
 /* Lightbox: 이전/다음, ESC, 방향키, 포커스 이동·복귀                    */
 /* ------------------------------------------------------------------ */
@@ -398,7 +386,7 @@ function Lightbox({
           <div className="min-w-0">
             <p className="font-medium">{note.title[lang]}</p>
             <p className="mt-0.5 text-sm text-white/75">{note.desc[lang]}</p>
-            <p className="mt-1 text-xs text-white/55">{KIND_LABEL[note.kind][lang]} · {index + 1} / {NOTES.length}</p>
+            <p className="mt-1 text-xs text-white/55">{index + 1} / {NOTES.length}</p>
           </div>
           <button
             ref={closeRef}
@@ -655,7 +643,6 @@ export default function P08Detail({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={n.src} alt={n.title[lang]} loading="lazy" className="aspect-[4/3] w-full cursor-zoom-in object-contain transition hover:opacity-90" />
                   </button>
-                  <p className="mt-1.5 text-[11px] text-gray-500 dark:text-white/55">{KIND_LABEL[n.kind][lang]}</p>
                 </article>
               </Reveal>
             );
@@ -686,7 +673,6 @@ export default function P08Detail({
               <figcaption className="mt-2">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-sm font-medium text-gray-900 dark:text-white">{n.title[lang]}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] ${kindStyle[n.kind]}`}>{KIND_LABEL[n.kind][lang]}</span>
                 </span>
                 <span className="mt-0.5 block text-sm leading-6 text-gray-500 dark:text-white/60">{n.desc[lang]}</span>
               </figcaption>
