@@ -281,8 +281,8 @@ function ProjectModal({
         className="flex h-full w-full max-w-3xl flex-col overflow-hidden bg-white text-gray-900 shadow-2xl dark:bg-gray-900 dark:text-white/90 sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {isVideoSrc(src) ? (
-        <div className={`relative shrink-0 ${isP08 ? 'bg-white' : 'bg-black'}`}>
+        {isVideoSrc(src) && !isP08 ? (
+        <div className="relative shrink-0 bg-black">
           <video
             ref={ref}
             src={src}
@@ -313,6 +313,28 @@ function ProjectModal({
         </div>
         )}
         <div className="flex-1 overflow-y-auto overscroll-contain scroll-smooth">
+        {/* P_08: 영상을 고정하지 않고 아래 내용과 함께 스크롤되게 함 (닫기 버튼만 위에 떠 있음) */}
+        {isP08 && isVideoSrc(src) && (
+          <div className="relative bg-white">
+            <video
+              ref={ref}
+              src={src}
+              autoPlay
+              loop
+              playsInline
+              controls
+              onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+              className="mx-auto max-h-[38vh] w-full object-contain sm:max-h-[50vh]"
+            />
+            <button type="button" onClick={toggleMute} aria-label={muted ? (ko ? '소리 켜기' : 'Unmute') : ko ? '음소거' : 'Mute'} className={`${btn} left-3`}>
+              {muted ? (
+                <svg {...icon}><path d="M11 5 6 9H2v6h4l5 4V5z" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>
+              ) : (
+                <svg {...icon}><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></svg>
+              )}
+            </button>
+          </div>
+        )}
         {!isVideoSrc(src) && (src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={title} className="block w-full h-auto bg-gray-100 dark:bg-black/40" />
