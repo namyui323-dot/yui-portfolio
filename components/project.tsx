@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { useLocale } from 'next-intl';
 import { projectsData } from '@/lib/data';
+import P08Detail from './p08-detail';
 
 type ProjectProps = (typeof projectsData)[number] & { index: number };
 
@@ -232,8 +233,10 @@ const isVideoSrc = (v: string) => /\.(mp4|webm)(\?|$)/i.test(v);
 
 // 카드를 클릭하면 뜨는 상세 화면: 영상은 위에 고정된 채 재생되고, 사진은 내용과 함께 스크롤됨
 function ProjectModal({
-  src, title, description, tags, detail, onClose, ko,
-}: { src: string; title: string; description: string; tags: string[]; detail?: string; onClose: () => void; ko: boolean }) {
+  id, src, title, description, tags, detail, onClose, ko,
+}: { id?: string; src: string; title: string; description: string; tags: string[]; detail?: string; onClose: () => void; ko: boolean }) {
+  // P_08 은 전용 상세 화면(components/p08-detail.tsx)을 사용하고, 영상 배경도 흰색으로 둠
+  const isP08 = id === 'P_08';
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
   // 상세 안의 사진을 누르면 크게 보는 창 (닫으면 상세 화면으로 돌아감)
@@ -279,7 +282,7 @@ function ProjectModal({
         onClick={(e) => e.stopPropagation()}
       >
         {isVideoSrc(src) ? (
-        <div className="relative shrink-0 bg-black">
+        <div className={`relative shrink-0 ${isP08 ? 'bg-white' : 'bg-black'}`}>
           <video
             ref={ref}
             src={src}
@@ -317,6 +320,10 @@ function ProjectModal({
           <div className="h-14" />
         ))}
         <div className="px-6 py-6 pb-12 sm:px-10 sm:py-8 sm:pb-14">
+          {isP08 ? (
+            <P08Detail title={title} tags={tags} summary={description} ko={ko} />
+          ) : (
+          <>
           <h2 className="text-2xl font-semibold leading-snug">{title}</h2>
           {tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -327,6 +334,8 @@ function ProjectModal({
           )}
           {description && <p className="mt-4 text-lg leading-8 text-gray-700 dark:text-white/80">{description}</p>}
           {detail && <div className={description ? 'mt-8 border-t border-black/10 pt-8 dark:border-white/10' : 'mt-6'}>{renderDetail(detail, (src, alt) => setZoom({ src, alt }))}</div>}
+          </>
+          )}
         </div>
         </div>
       </div>
@@ -400,7 +409,7 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   const isGif = /\.gif(\?|$)/i.test(src);
   // 영상·태그 카드는 16:9 비율로 잘림 없이 보여주고, 정지 이미지 카드만 기존 높이(스크롤 효과) 유지
   // 영상이 있거나 상세 내용(detail)이 있으면 카드를 눌러 상세 화면을 엶
-  const clickable = isVideo || !!detail;
+  const clickable = isVideo || !!detail || id === 'P_08';
   // 상세 화면이 있는 카드의 이미지는 영상 카드와 똑같이 16:9 틀에 통째로 보여줌
   const fitImage = !!current && !isVideo && clickable;
   const isStaticImage = !!current && !isVideo && !fitImage;
@@ -523,7 +532,7 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   const modal =
     open && clickable && mounted
       ? createPortal(
-          <ProjectModal src={src} title={title} description={structured && !rawDetail ? '' : description} tags={tags} detail={detail} ko={locale === 'ko'} onClose={() => setOpen(false)} />,
+          <ProjectModal id={id} src={src} title={title} description={id !== 'P_08' && structured && !rawDetail ? '' : description} tags={tags} detail={detail} ko={locale === 'ko'} onClose={() => setOpen(false)} />,
           document.body,
         )
       : null;
