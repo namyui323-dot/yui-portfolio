@@ -233,8 +233,8 @@ const isVideoSrc = (v: string) => /\.(mp4|webm)(\?|$)/i.test(v);
 
 // 카드를 클릭하면 뜨는 상세 화면: 영상은 위에 고정된 채 재생되고, 사진은 내용과 함께 스크롤됨
 function ProjectModal({
-  id, src, title, description, tags, detail, onClose, ko,
-}: { id?: string; src: string; title: string; description: string; tags: string[]; detail?: string; onClose: () => void; ko: boolean }) {
+  id, slug, src, title, description, tags, detail, onClose, ko,
+}: { id?: string; slug: string; src: string; title: string; description: string; tags: string[]; detail?: string; onClose: () => void; ko: boolean }) {
   // P_08 은 전용 상세 화면(components/p08-detail.tsx)을 사용하고, 영상 배경도 흰색으로 둠
   const isP08 = id === 'P_08';
   const ref = useRef<HTMLVideoElement>(null);
@@ -242,6 +242,23 @@ function ProjectModal({
   // 상세 안의 사진을 누르면 크게 보는 창 (닫으면 상세 화면으로 돌아감)
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
   const zoomRef = useRef(zoom);
+  // 이 프로젝트의 공유용 주소 복사
+  const [copied, setCopied] = useState(false);
+  const copyLink = async () => {
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#project=${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch { /* 복사 실패 시 주소창의 주소를 사용 */ }
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
   zoomRef.current = zoom;
 
   useEffect(() => {
@@ -278,9 +295,19 @@ function ProjectModal({
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-3xl flex-col overflow-hidden bg-white text-gray-900 shadow-2xl dark:bg-gray-900 dark:text-white/90 sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
+        className="relative flex h-full w-full max-w-3xl flex-col overflow-hidden bg-white text-gray-900 shadow-2xl dark:bg-gray-900 dark:text-white/90 sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
+        <button type="button" onClick={copyLink} aria-label={ko ? '이 프로젝트 링크 복사' : 'Copy link to this project'} className={`${btn} z-20 right-[3.75rem]`}>
+          {copied ? (
+            <svg {...icon}><polyline points="20 6 9 17 4 12" /></svg>
+          ) : (
+            <svg {...icon}><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
+          )}
+        </button>
+        <span role="status" aria-live="polite" className={`pointer-events-none absolute right-3 top-[3.75rem] z-20 rounded-md bg-black/75 px-2.5 py-1 text-xs text-white transition-opacity ${copied ? 'opacity-100' : 'opacity-0'}`}>
+          {copied ? (ko ? '링크를 복사했어요' : 'Link copied') : ''}
+        </span>
         {isVideoSrc(src) && !isP08 ? (
         <div className="relative shrink-0 bg-black">
           <video
@@ -420,6 +447,19 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   }, [imageUrl, id, locale]);
   const [tryIndex, setTryIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  // 프로젝트별 고유 주소: 주소 뒤에 #project=<id> 를 붙이면 그 프로젝트 상세가 바로 열림 (새로고침·직접 접속·공유 가능)
+  const slug = (id ?? `project-${index + 1}`).toLowerCase();
+  const hashKey = `#project=${slug}`;
+  useEffect(() => {
+    const sync = () => setOpen(window.location.hash.toLowerCase() === hashKey);
+    sync();
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, [hashKey]);
   // 화면이 준비된 뒤에 파일을 찾아야 '없는 파일'을 제대로 감지할 수 있음
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -435,7 +475,22 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   // 상세 화면이 있는 카드의 이미지는 영상 카드와 똑같이 16:9 틀에 통째로 보여줌
   const fitImage = !!current && !isVideo && clickable;
   const isStaticImage = !!current && !isVideo && !fitImage;
-  const openModal = () => setOpen(true);
+  const openModal = () => {
+    setOpen(true);
+    try {
+      if (window.location.hash.toLowerCase() !== hashKey) {
+        window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hashKey}`);
+      }
+    } catch { /* 주소 변경이 막힌 환경에서는 팝업만 열림 */ }
+  };
+  const closeModal = () => {
+    setOpen(false);
+    try {
+      if (window.location.hash.toLowerCase().startsWith('#project=')) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      }
+    } catch { /* noop */ }
+  };
   const expandIcon = (
     <span className="pointer-events-none absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-80 transition group-hover:opacity-100">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
@@ -554,7 +609,7 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   const modal =
     open && clickable && mounted
       ? createPortal(
-          <ProjectModal id={id} src={src} title={title} description={id !== 'P_08' && structured && !rawDetail ? '' : description} tags={tags} detail={detail} ko={locale === 'ko'} onClose={() => setOpen(false)} />,
+          <ProjectModal id={id} slug={slug} src={src} title={title} description={id !== 'P_08' && structured && !rawDetail ? '' : description} tags={tags} detail={detail} ko={locale === 'ko'} onClose={closeModal} />,
           document.body,
         )
       : null;
