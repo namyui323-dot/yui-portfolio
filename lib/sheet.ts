@@ -155,20 +155,48 @@ export async function getActivities(locale: string = 'en'): Promise<Activity[]> 
     });
 }
 
+// 학력: 시트 Education 탭을 읽음. 한국어 칸(degree_ko 등)이 비어 있으면 영어 칸 내용이 보임.
+// 시트를 못 읽거나 비어 있으면 cv-data 기본값 사용
 export async function getEducation(locale: string = 'en'): Promise<Education[]> {
   const lg = locale === 'ko' ? 'ko' : 'en';
-  return cvEducation.map((e) => ({
-    degree: e.degree[lg],
-    school: e.school[lg],
-    date: e.date[lg],
-    location: e.location[lg],
-    note: e.note[lg],
-  }));
+  const rows = await readTab('Education');
+  if (!rows || rows.length === 0) {
+    return cvEducation.map((e) => ({
+      degree: e.degree[lg],
+      school: e.school[lg],
+      date: e.date[lg],
+      location: e.location[lg],
+      note: e.note[lg],
+    }));
+  }
+  const pick = (r: Record<string, string>, key: string) =>
+    (lg === 'ko' && r[`${key}_ko`]) || r[key] || r[`${key}_en`] || '';
+  return rows
+    .filter((r) => r.degree || r.degree_en)
+    .map((r) => ({
+      degree: pick(r, 'degree'),
+      school: pick(r, 'school'),
+      date: pick(r, 'date'),
+      location: pick(r, 'location'),
+      note: pick(r, 'note'),
+    }));
 }
 
+// 스킬: 시트 Skills 탭을 읽음 (열: name, icon, color, badge, show / 한국어는 name_ko 칸, 없으면 영어 이름)
 export async function getSkills(locale: string = 'en'): Promise<Skill[]> {
   const lg = locale === 'ko' ? 'ko' : 'en';
-  return cvSkills.map((k) => ({ name: k.name[lg], icon: k.icon, badge: k.badge }));
+  const rows = await readTab('Skills');
+  if (!rows || rows.length === 0) {
+    return cvSkills.map((k) => ({ name: k.name[lg], icon: k.icon, badge: k.badge }));
+  }
+  return rows
+    .filter((r) => r.name || r.name_en)
+    .map((r) => ({
+      name: (lg === 'ko' && r.name_ko) || r.name || r.name_en,
+      icon: r.icon ? r.icon.toLowerCase() : undefined,
+      color: r.color || undefined,
+      badge: r.badge || undefined,
+    })) as Skill[];
 }
 
 // ───────── 문구(Settings 탭) → 번역 메시지에 덮어쓰기 ─────────
