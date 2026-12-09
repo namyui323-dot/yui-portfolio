@@ -47,6 +47,7 @@ export const cvExperiences: Exp[] = [
     company: { en: 'Cynosure Lutronic', ko: '사이노슈어 루트로닉' },
     date: { en: 'May 2025 - Jul 2025', ko: '2025.05 ~ 2025.07' },
     location: { en: 'South Korea', ko: '대한민국' },
+    url: 'https://www.lutronic.com',
     summary: {
       en: 'Medical aesthetic device company. I reviewed indications and intended use across regulatory documents.',
       ko: '의료미용기기 기업에서 규제 문서의 적응증과 사용목적을 검토했습니다.',
@@ -69,6 +70,7 @@ export const cvExperiences: Exp[] = [
     company: { en: 'PharmaResearch', ko: '파마리서치' },
     date: { en: 'Jan 2025 - Feb 2025', ko: '2025.01 ~ 2025.02' },
     location: { en: 'South Korea', ko: '대한민국' },
+    url: 'https://www.pharmaresearch.co.kr',
     summary: { en: 'Regenerative medicine and skin booster company.', ko: '재생의학·스킨부스터 기업' },
     points: {
       en: ['Supported ESPR review and QA checklist work and studied the properties of PDRN and PN ingredients'],
