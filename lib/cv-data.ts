@@ -32,17 +32,6 @@ export const cvExperiences: Exp[] = [
     },
   },
   {
-    role: { en: 'Flagship Store Sales · Corporate Team', ko: '플래그십 스토어 브랜드 세일즈 · 본사 소속' },
-    company: { en: 'Puig Korea', ko: '푸치코리아' },
-    date: { en: 'Nov 2025 - Jan 2026', ko: '2025.11 ~ 2026.01' },
-    location: { en: 'South Korea', ko: '대한민국' },
-    summary: { en: 'Global beauty and fragrance group.', ko: '글로벌 뷰티·향수 그룹' },
-    points: {
-      en: ["Explained and compared products in English and tailored recommendations to international customers' needs"],
-      ko: ['외국인 고객 대상 영어 제품 설명 및 니즈 기반 비교·제안 판매'],
-    },
-  },
-  {
     role: { en: 'Regulatory Affairs Associate (RA)', ko: '인허가(RA) 담당' },
     company: { en: 'Cynosure Lutronic', ko: '사이노슈어 루트로닉' },
     date: { en: 'May 2025 - Jul 2025', ko: '2025.05 ~ 2025.07' },
