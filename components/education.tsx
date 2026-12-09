@@ -16,7 +16,7 @@ function Note({ text }: { text: string }) {
   return (
     <div className="mt-2 flex flex-col gap-2.5">
       {lines.map((line, i) => {
-        const parts = line.split(/\s*·\s*/).filter(Boolean);
+        const parts = line.split(/\s+·\s+/).filter(Boolean);
         if (parts.length >= 3) {
           const [label, ...courses] = parts;
           return (
