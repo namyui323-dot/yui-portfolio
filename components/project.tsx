@@ -63,6 +63,7 @@ function inline(text: string): ReactNode[] {
 //  - 내용         → 목록 (문장 안 **강조** 가능)
 //  > 키워드 | 값  → 큰 숫자 성과 카드 (예: > 시간 | 약 3일 → 하루)
 //  ![설명](사진 주소) → 사진 (누르면 사이트 안에서 크게 보기, X·Esc·바깥 클릭으로 닫기)
+//  ![설명|s](사진 주소) → 작은 사진 (연속해서 쓰면 작게 나란히, 5개면 가로로 긴 퍼즐 배치(왼2·가운데1·오른2), 누르면 크게 보기)
 //  ### 소제목     → 섹션 안의 작은 제목 (예: 01. 제품 포트폴리오)
 //  = 층 이름 | 장비1, 장비2 | 짧은 설명 → 피부층처럼 위에서 아래로 쌓이는 표 (줄 순서대로 표피·진피·피하 색)
 //  그 외 줄       → 일반 문단
@@ -71,6 +72,14 @@ function imgUrl(v: string): string {
   const m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
   return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : v;
 }
+// 작은 사진 5개를 퍼즐 조각처럼 배치할 때의 조각 위치(전체 대비 %)와 모양 (왼쪽 2 · 가운데 1 · 오른쪽 2, 사선 틈)
+const PUZZLE = [
+  { l: 0.00, t: 0.00, w: 24.41, h: 50.53, poly: '0.00% 0.00%, 96.40% 0.00%, 100.00% 100.00%, 0.00% 91.45%' },
+  { l: 0.00, t: 50.34, w: 25.27, h: 49.66, poly: '0.00% 0.00%, 96.88% 8.70%, 100.00% 100.00%, 0.00% 100.00%' },
+  { l: 24.73, t: 0.00, w: 50.40, h: 100.00, poly: '0.00% 0.00%, 97.12% 0.00%, 100.00% 100.00%, 3.45% 100.00%' },
+  { l: 74.88, t: 0.00, w: 25.12, h: 49.65, poly: '0.00% 0.00%, 100.00% 0.00%, 100.00% 91.33%, 2.87% 100.00%' },
+  { l: 75.65, t: 49.48, w: 24.35, h: 50.52, poly: '0.00% 8.52%, 100.00% 0.00%, 100.00% 100.00%, 2.75% 100.00%' },
+];
 function renderDetail(text: string, onZoom?: (src: string, alt: string) => void): ReactNode {
   type Section = { title?: string; nodes: ReactNode[] };
   const sections: Section[] = [{ nodes: [] }];
@@ -78,6 +87,69 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
   let metrics: { value: string; label: string }[] = [];
   let layers: { name: string; items: string[]; note: string }[] = [];
   const cur = () => sections[sections.length - 1];
+  let smalls: { url: string; alt: string }[] = [];
+
+  const flushSmalls = () => {
+    if (!smalls.length) return;
+    const nodes = cur().nodes;
+    const items = smalls;
+    smalls = [];
+    const tile = (it: { url: string; alt: string }, key: number, cls = '') => (
+      <figure key={key} className={cls}>
+        <button
+          type="button"
+          onClick={() => onZoom?.(it.url, it.alt)}
+          aria-label={it.alt || 'image'}
+          className="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-black/10 bg-white dark:border-white/10"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={it.url} alt={it.alt} loading="lazy" className="w-full h-auto transition hover:opacity-90" />
+        </button>
+        {it.alt && <figcaption className="mt-1 text-xs leading-5 text-gray-500 dark:text-white/50">{it.alt}</figcaption>}
+      </figure>
+    );
+    // 5개: 가로로 긴 퍼즐 — 왼쪽 2(1·2번째) · 가운데 1(3번째, 크게) · 오른쪽 2(4·5번째). 사진은 기울이지 않고 조각 틈만 사선
+    if (items.length === 5) {
+      nodes.push(
+        <div
+          key={`s${nodes.length}`}
+          className="relative !mt-6 w-full"
+          style={{ aspectRatio: '1000 / 290' }}
+        >
+          {items.map((it, i) => {
+            const pc = PUZZLE[i];
+            return (
+              <button
+                key={i}
+                type="button"
+                title={it.alt}
+                aria-label={it.alt || 'image'}
+                onClick={() => onZoom?.(it.url, it.alt)}
+                className="group absolute block cursor-zoom-in overflow-hidden bg-black"
+                style={{ left: `${pc.l}%`, top: `${pc.t}%`, width: `${pc.w}%`, height: `${pc.h}%`, clipPath: `polygon(${pc.poly})` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={it.url} alt={it.alt} loading="lazy" className="h-full w-full object-cover transition group-hover:brightness-110" />
+                {it.alt && (
+                  <span className="absolute bottom-1.5 left-[6%] rounded bg-black/55 px-1.5 py-0.5 text-[10px] leading-4 text-white">{it.alt}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>,
+      );
+      return;
+    }
+    // 그 외: 개수에 맞춰 한 줄에 균등 배치 (4개 이하는 한 줄, 6개는 3+3, 그 이상은 4개씩)
+    const n = items.length;
+    const colsSm = n <= 4 ? n : n === 6 ? 3 : 4;
+    const SM: Record<number, string> = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
+    nodes.push(
+      <div key={`s${nodes.length}`} className={`!mt-6 grid grid-cols-2 gap-3 ${SM[colsSm]}`}>
+        {items.map((it, i) => tile(it, i))}
+      </div>,
+    );
+  };
 
   const flush = () => {
     const nodes = cur().nodes;
@@ -149,6 +221,12 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
     .filter(Boolean)
     .forEach((l) => {
       const img = l.match(IMG);
+      const small = !!img && /\|\s*(s|small|작게)\s*$/i.test(img[1]);
+      if (!small) flushSmalls();
+      if (img && small) {
+        if (!smalls.length) flush();
+        return void smalls.push({ url: imgUrl(img[2]), alt: img[1].replace(/\s*\|\s*(s|small|작게)\s*$/i, '') });
+      }
       if (img) {
         flush();
         const url = imgUrl(img[2]);
@@ -205,6 +283,7 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
       if (l.startsWith('## ')) sections.push({ title: l.slice(3), nodes: [] });
       else cur().nodes.push(<p key={`p${cur().nodes.length}`}>{inline(l)}</p>);
     });
+  flushSmalls();
   flush();
 
   let n = 0;
