@@ -142,8 +142,9 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
     }
     // 그 외: 개수에 맞춰 한 줄에 균등 배치 (4개 이하는 한 줄, 6개는 3+3, 그 이상은 4개씩)
     const n = items.length;
-    const colsSm = n <= 4 ? n : n === 6 ? 3 : 4;
-    const SM: Record<number, string> = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
+    // 1~4개도 한 장의 폭은 1/4로 유지 (1개면 왼쪽에 작게 하나만), 6개는 3+3
+    const colsSm = n === 6 ? 3 : 4;
+    const SM: Record<number, string> = { 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
     nodes.push(
       <div key={`s${nodes.length}`} className={`!mt-6 grid grid-cols-2 gap-3 ${SM[colsSm]}`}>
         {items.map((it, i) => tile(it, i))}
