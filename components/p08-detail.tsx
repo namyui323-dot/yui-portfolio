@@ -148,6 +148,46 @@ const NOTES: Note[] = [
   { id: 'digest-villi', src: `${P}hw-digest-villi.png`, kind: 'hw',
     title: { en: 'Villi & absorption', ko: '융모와 흡수' },
     desc: { en: 'Lacteal absorbs fat; the capillary bed absorbs the rest.', ko: '암죽관은 지방, 모세혈관은 나머지 영양소를 흡수.' } },
+  // ---- full handwritten pages (cardiac cycle first) ----
+  { id: 'cycle-closeup', src: `${P}hw-cardiac-cycle-pressure-ecg.jpg`, kind: 'hw',
+    title: { en: 'ECG × pressure curves (close-up)', ko: 'ECG × 압력 곡선 (확대)' },
+    desc: { en: 'Left atrial, left ventricular and aortic pressure drawn on the ECG timeline; valve events marked where the curves cross.', ko: 'ECG 시간축 위에 좌심방·좌심실·대동맥 압력을 그리고, 곡선이 교차하는 지점에 판막 이벤트를 표시.' } },
+  { id: 'cycle-page', src: `${P}hw-full-cardiac-cycle.jpg`, kind: 'hw',
+    title: { en: 'Cardiac cycle & valve timing', ko: '심장 주기와 판막 타이밍' },
+    desc: { en: 'Atrial and ventricular systole/diastole on the ECG, and the pressure rules for each valve (LV > LA, aorta > LV).', ko: 'ECG 위의 심방·심실 수축/이완 구간과 판막별 압력 규칙 (LV > LA, aorta > LV).' } },
+  { id: 'conduction-page', src: `${P}hw-full-conduction.jpg`, kind: 'hw',
+    title: { en: 'Conduction system', ko: '심장 전도계' },
+    desc: { en: 'SA node → AV node → bundle of His → Purkinje fibers, linked to atrial and ventricular systole.', ko: '동방결절 → 방실결절 → His 다발 → Purkinje 섬유를 심방·심실 수축과 연결.' } },
+  { id: 'valves-page', src: `${P}hw-full-heart-valves.jpg`, kind: 'hw',
+    title: { en: 'Heart valves', ko: '심장 판막' },
+    desc: { en: 'Tricuspid, mitral (bicuspid), pulmonary and aortic valves along the blood path.', ko: '혈류 경로를 따라 정리한 삼첨판, 승모판(이첨판), 폐동맥판, 대동맥판.' } },
+  { id: 'circulation-page', src: `${P}hw-full-circulation.jpg`, kind: 'hw',
+    title: { en: 'Systemic & pulmonary circulation (full page)', ko: '체순환과 폐순환 (전체 페이지)' },
+    desc: { en: 'Oxygenated and deoxygenated blood through the four chambers.', ko: '네 개의 방을 지나는 산소 풍부한 혈액과 산소가 적은 혈액.' } },
+  { id: 'hr-control-page', src: `${P}hw-full-heart-rate-control.jpg`, kind: 'hw',
+    title: { en: 'Heart rate: modulation by the nervous system', ko: '심박수의 신경 조절' },
+    desc: { en: 'Cardiovascular center in the medulla, chemoreceptors and CO₂ during exercise.', ko: '연수의 심혈관 중추, 화학수용체, 운동 중 CO₂ 변화.' } },
+  { id: 'vessels-page', src: `${P}hw-full-blood-vessels.jpg`, kind: 'hw',
+    title: { en: 'Blood vessels', ko: '혈관의 구조' },
+    desc: { en: 'Arteries, arterioles, capillaries, venules and veins; vasoconstriction and valves in veins.', ko: '동맥·세동맥·모세혈관·세정맥·정맥, 혈관 수축과 정맥 판막.' } },
+  { id: 'bp-page', src: `${P}hw-full-blood-pressure.jpg`, kind: 'hw',
+    title: { en: 'Blood pressure & atherosclerosis', ko: '혈압과 동맥경화' },
+    desc: { en: 'Normal systolic/diastolic values and the four steps of plaque formation.', ko: '정상 수축기·이완기 혈압과 플라크 형성의 4단계.' } },
+  { id: 'autonomic-page', src: `${P}hw-full-autonomic.jpg`, kind: 'hw',
+    title: { en: 'Autonomic nervous system', ko: '자율신경계' },
+    desc: { en: 'Sympathetic vs. parasympathetic, neurotransmitters and receptor types (N, M, α, β).', ko: '교감 vs. 부교감, 신경전달물질과 수용체 종류 (N, M, α, β).' } },
+  { id: 'synapse-page', src: `${P}hw-full-synapse.jpg`, kind: 'hw',
+    title: { en: 'Synaptic transmission', ko: '시냅스 신호 전달' },
+    desc: { en: 'Ca²⁺ entry, acetylcholine release and nicotinic vs. muscarinic receptors.', ko: 'Ca²⁺ 유입, 아세틸콜린 분비, 니코틴성 vs. 무스카린성 수용체.' } },
+  { id: 'resting-ap-page', src: `${P}hw-full-resting-action-potential.jpg`, kind: 'hw',
+    title: { en: 'Resting & action potential (full page)', ko: '휴지전위와 활동전위 (전체 페이지)' },
+    desc: { en: 'Leak channels vs. voltage-gated channels, threshold and depolarization.', ko: 'leak channel과 voltage-gated channel, 역치와 탈분극.' } },
+  { id: 'repolarization-page', src: `${P}hw-full-repolarization.jpg`, kind: 'hw',
+    title: { en: 'Repolarization & propagation', ko: '재분극과 신호 전파' },
+    desc: { en: 'K⁺ efflux, hyperpolarization, refractory period and the all-or-nothing principle.', ko: 'K⁺ 유출, 과분극, 불응기, 실무율.' } },
+  { id: 'neuron-page', src: `${P}hw-full-neuron-structure.jpg`, kind: 'hw',
+    title: { en: 'Neuron structure & nervous system', ko: '뉴런 구조와 신경계' },
+    desc: { en: 'CNS and PNS, the reflex pathway and the parts of a neuron.', ko: 'CNS와 PNS, 반사 경로, 뉴런의 구조.' } },
 ];
 const noteById = (id: string) => NOTES.find((n) => n.id === id)!;
 const indexOfNote = (id: string) => NOTES.findIndex((n) => n.id === id);
@@ -174,7 +214,7 @@ const AREAS: Area[] = [
       en: ['Resting membrane potential and ion concentration gradients', 'K⁺ leak channels and the Na⁺/K⁺ pump', 'Depolarization, repolarization and hyperpolarization', 'Threshold, all-or-nothing principle and refractory period', 'Synaptic transmission and saltatory conduction'],
       ko: ['휴지전위와 이온 농도 기울기', 'K⁺ 누출 채널과 Na⁺/K⁺ 펌프', '탈분극, 재분극, 과분극', '역치, 실무율, 불응기', '시냅스 신호 전달과 도약전도'],
     },
-    notes: ['neuron-resting', 'neuron-ap'],
+    notes: ['neuron-resting', 'neuron-ap', 'resting-ap-page', 'repolarization-page', 'synapse-page', 'neuron-page', 'autonomic-page'],
   },
   {
     id: 'muscle', icon: 'muscle', focus: true,
@@ -191,10 +231,10 @@ const AREAS: Area[] = [
     name: { en: 'Cardiovascular & Blood Physiology', ko: '심혈관·혈액 생리학' },
     keywords: { en: ['Circulation', 'Heart structure', 'Coagulation'], ko: ['순환', '심장 구조', '혈액 응고'] },
     details: {
-      en: ['Structural and functional differences between arteries, capillaries and veins', 'Systemic and pulmonary circulation', 'Cardiac chambers, septum and valves', 'Blood coagulation and atherosclerosis'],
-      ko: ['동맥, 모세혈관, 정맥의 구조와 기능', '체순환과 폐순환', '심장의 방, 중격, 판막', '혈액 응고와 동맥경화'],
+      en: ['Cardiac cycle: ECG, chamber pressures and valve timing', 'Conduction system and nervous control of heart rate', 'Structural and functional differences between arteries, capillaries and veins', 'Systemic and pulmonary circulation', 'Cardiac chambers, septum and valves', 'Blood pressure, coagulation and atherosclerosis'],
+      ko: ['심장 주기: ECG, 방 내 압력, 판막 타이밍', '전도계와 심박수의 신경 조절', '동맥, 모세혈관, 정맥의 구조와 기능', '체순환과 폐순환', '심장의 방, 중격, 판막', '혈압, 혈액 응고, 동맥경화'],
     },
-    notes: ['heart-structure', 'blood-flow', 'blood-circulation'],
+    notes: ['cycle-closeup', 'cycle-page', 'conduction-page', 'valves-page', 'hr-control-page', 'circulation-page', 'vessels-page', 'bp-page', 'heart-structure', 'blood-flow', 'blood-circulation'],
   },
   {
     id: 'immuno', icon: 'shield',
@@ -243,19 +283,19 @@ const AREAS: Area[] = [
 /* ------------------------------------------------------------------ */
 const CONTENT = {
   en: {
-    summary: 'Independent study of human physiology in English, with a closer look at electrical signaling in neurons, skeletal muscle and the heart.',
+    summary: 'Human physiology studied through private biology tutoring in English, with a closer look at electrical signaling in neurons, skeletal muscle and the heart.',
     stats: [
       { value: 'February 2026', label: 'Learning Since' },
       { value: '7', label: 'Areas of Study' },
       { value: 'English', label: 'Learning Language' },
     ],
-    statsNote: 'Independent study alongside a full-time career.',
+    statsNote: 'Private tutoring in English, alongside a full-time career.',
     journey: {
       title: 'Learning Journey',
       stages: [
         { icon: 'flask' as IconName, tag: 'High School', items: ['Scientific curiosity through enzymes', 'Biology II — Korean CSAT'] },
         { icon: 'cap' as IconName, tag: 'University', items: ['Marine Biofood Science', 'Biochemistry', 'Organic Chemistry', 'Microbiology', 'Analytical Chemistry'] },
-        { icon: 'trend' as IconName, tag: 'February 2026 – Present', current: true, items: ['Independent biomedical science study', 'English-language learning materials', 'Continued learning alongside a full-time career'] },
+        { icon: 'trend' as IconName, tag: 'February 2026 – Present', current: true, items: ['Private biology tutoring in English', 'English-language learning materials', 'Continued learning alongside a full-time career'] },
       ],
     },
     areas: { title: 'Core Areas of Study', hint: 'Select an area to see what I studied and the related notes.', focus: 'Focus area', notes: 'Related notes' },
@@ -280,25 +320,41 @@ const CONTENT = {
       items: [
         { icon: 'globe' as IconName, title: 'Scientific English', text: 'Learning scientific concepts through English-language materials.' },
         { icon: 'network' as IconName, title: 'Scientific Understanding', text: 'Understanding and connecting biological mechanisms across cellular and organ levels.' },
-        { icon: 'refresh' as IconName, title: 'Continuous Learning', text: 'Maintaining independent scientific learning alongside a full-time career.' },
+        { icon: 'refresh' as IconName, title: 'Continuous Learning', text: 'Keeping up scientific learning alongside a full-time career.' },
       ],
+    },
+    deep: {
+      eyebrow: 'Deep Dive',
+      heading: 'The Cardiac Cycle: ECG × Pressure',
+      stuckTitle: 'Where I got stuck',
+      stuck: 'I could memorize the ECG waves and the valve names, but I could not see how they line up in time.',
+      didTitle: 'What I did',
+      did: [
+        'Drew the ECG together with left atrial, left ventricular and aortic pressure on one timeline',
+        'Marked each valve event where the pressure curves cross, instead of memorizing it',
+        'Added atrial and ventricular systole/diastole bars and linked valve closure to the heart sounds',
+        'Connected the conduction pathway (SA node → AV node → His → Purkinje) to the order of contraction',
+      ],
+      result: 'Once I saw that each valve simply follows pressure, the whole cycle made sense.',
+      videoNote: 'The video at the top is an animation rebuilt from these notes (simplified model, slowed down for clarity).',
+      notes: ['cycle-closeup', 'cycle-page', 'conduction-page'],
     },
     ui: { close: 'Close', prev: 'Previous image', next: 'Next image' },
   },
   ko: {
-    summary: '인체 생리학을 영어로 공부하며, 신경세포·골격근·심장의 전기적 신호를 중점적으로 탐구하는 자기주도 학습입니다.',
+    summary: '영어로 진행되는 생물학 과외를 통해 인체 생리학을 공부하며, 신경세포·골격근·심장의 전기적 신호를 중점적으로 탐구했습니다.',
     stats: [
       { value: '2026년 2월', label: '학습 시작' },
       { value: '7', label: '학습 분야' },
       { value: '영어', label: '학습 언어' },
     ],
-    statsNote: '직장 생활과 병행하는 자기주도 학습.',
+    statsNote: '직장 생활과 병행한 영어 생물학 과외.',
     journey: {
       title: '학습 여정',
       stages: [
         { icon: 'flask' as IconName, tag: '고등학교', items: ['효소를 통한 과학적 호기심', '생명과학Ⅱ — 수능'] },
         { icon: 'cap' as IconName, tag: '대학교', items: ['해양바이오식품융합', '생화학', '유기화학', '미생물학', '분석화학'] },
-        { icon: 'trend' as IconName, tag: '2026년 2월 – 현재', current: true, items: ['자기주도 생명의학 학습', '영문 학습 자료 활용', '직장 생활과 병행한 학습'] },
+        { icon: 'trend' as IconName, tag: '2026년 2월 – 현재', current: true, items: ['영어로 진행되는 생물학 과외', '영문 학습 자료 활용', '직장 생활과 병행한 학습'] },
       ],
     },
     areas: { title: '주요 학습 분야', hint: '분야를 누르면 학습 내용과 관련 필기를 볼 수 있습니다.', focus: '중점 분야', notes: '관련 필기' },
@@ -323,8 +379,24 @@ const CONTENT = {
       items: [
         { icon: 'globe' as IconName, title: '과학 영어', text: '영문 자료로 과학 개념을 학습합니다.' },
         { icon: 'network' as IconName, title: '과학적 이해', text: '세포·기관 수준의 생물학적 기전을 이해하고 연결합니다.' },
-        { icon: 'refresh' as IconName, title: '지속적 학습', text: '직장 생활과 병행하며 자기주도 학습을 이어갑니다.' },
+        { icon: 'refresh' as IconName, title: '지속적 학습', text: '직장 생활과 병행하며 과학 공부를 이어갑니다.' },
       ],
+    },
+    deep: {
+      eyebrow: '집중 탐구',
+      heading: '심장 주기: ECG × 압력',
+      stuckTitle: '어려웠던 부분',
+      stuck: 'ECG 파형과 판막 이름은 외울 수 있었지만, 이것들이 시간상으로 어떻게 맞물리는지가 보이지 않았습니다.',
+      didTitle: '이해하기 위해 한 것',
+      did: [
+        'ECG와 좌심방·좌심실·대동맥 압력 곡선을 하나의 시간축에 함께 그림',
+        '판막 이벤트를 외우지 않고, 압력 곡선이 교차하는 지점에 직접 표시',
+        '심방·심실의 수축/이완 구간을 막대로 나누고, 판막이 닫히는 순간을 심음과 연결',
+        '전도 경로(동방결절 → 방실결절 → His → Purkinje)를 수축 순서와 연결',
+      ],
+      result: '판막은 결국 압력을 따라 움직인다는 것을 깨닫자, 심장 주기 전체가 이해되었습니다.',
+      videoNote: '맨 위 영상은 이 필기를 바탕으로 다시 만든 애니메이션입니다 (단순화한 모델, 이해를 위해 속도를 늦춤).',
+      notes: ['cycle-closeup', 'cycle-page', 'conduction-page'],
     },
     ui: { close: '닫기', prev: '이전 이미지', next: '다음 이미지' },
   },
@@ -602,10 +674,69 @@ export default function P08Detail({
         <p className="mt-3 text-sm text-gray-500 dark:text-white/60">{c.statsNote}</p>
       </header>
 
-      {/* 01 Learning Journey */}
+      {/* 01 Deep Dive: Cardiac Cycle (ECG × pressure) */}
+      <section
+        aria-labelledby="p08-deep"
+        className="rounded-2xl border border-amber-500/30 bg-amber-50/70 p-5 dark:border-amber-300/25 dark:bg-amber-400/10 sm:p-7"
+      >
+        <Reveal>
+          <Eyebrow n="01">{c.deep.eyebrow}</Eyebrow>
+          <h3 id="p08-deep" className="mt-1 text-xl font-semibold text-gray-900 dark:text-white sm:text-2xl">{c.deep.heading}</h3>
+        </Reveal>
+        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_1.15fr]">
+          <Reveal className="space-y-4">
+            <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-gray-900/70">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">{c.deep.stuckTitle}</p>
+              <p className="mt-1.5 text-sm leading-6 text-gray-800 dark:text-white/85 sm:text-base">{c.deep.stuck}</p>
+            </div>
+            <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-gray-900/70">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">{c.deep.didTitle}</p>
+              <ol className="mt-2 space-y-1.5 text-sm leading-6 text-gray-800 dark:text-white/85">
+                {c.deep.did.map((d, i) => (
+                  <li key={d} className="flex gap-2.5">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-white">{i + 1}</span>
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <p className="text-base font-medium leading-7 text-gray-900 dark:text-white">{c.deep.result}</p>
+            <p className="text-xs leading-5 text-gray-500 dark:text-white/55">{c.deep.videoNote}</p>
+          </Reveal>
+          <Reveal delay={0.08} className="space-y-3">
+            {(() => {
+              const thumb = (id: string, wide: boolean) => {
+                const n = noteById(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => openNote(id)}
+                    aria-label={`${c.notes.view}: ${n.title[lang]}`}
+                    className="group/d block w-full overflow-hidden rounded-xl border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-white/10"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={n.src} alt={n.title[lang]} loading="lazy" className={`w-full cursor-zoom-in bg-white object-cover transition group-hover/d:opacity-90 ${wide ? 'aspect-[4/3]' : 'aspect-[3/4] object-top'}`} />
+                    <span className="block truncate px-3 py-2 text-xs font-medium text-gray-700 dark:bg-white/5 dark:text-white/75">{n.title[lang]}</span>
+                  </button>
+                );
+              };
+              const [first, ...rest] = c.deep.notes;
+              return (
+                <>
+                  {thumb(first, true)}
+                  <div className="grid grid-cols-2 gap-3">{rest.map((id) => thumb(id, false))}</div>
+                </>
+              );
+            })()}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 02 Learning Journey */}
       <section aria-labelledby="p08-journey">
         <Reveal>
-          <Eyebrow n="01">{c.journey.title}</Eyebrow>
+          <Eyebrow n="02">{c.journey.title}</Eyebrow>
           <h3 id="p08-journey" className="sr-only">{c.journey.title}</h3>
         </Reveal>
         <ol className="relative mt-5 grid gap-8 sm:grid-cols-3 sm:gap-4">
@@ -642,7 +773,7 @@ export default function P08Detail({
       {/* 02 Core Areas of Study */}
       <section aria-labelledby="p08-areas">
         <Reveal>
-          <Eyebrow n="02">{c.areas.title}</Eyebrow>
+          <Eyebrow n="03">{c.areas.title}</Eyebrow>
           <h3 id="p08-areas" className="sr-only">{c.areas.title}</h3>
           <p className="mt-2 text-sm text-gray-500 dark:text-white/60">{c.areas.hint}</p>
         </Reveal>
@@ -661,7 +792,7 @@ export default function P08Detail({
         className="rounded-2xl border border-blue-600/20 bg-blue-50 p-5 dark:border-blue-300/20 dark:bg-blue-400/10 sm:p-7"
       >
         <Reveal>
-          <Eyebrow n="03">{c.focus.eyebrow}</Eyebrow>
+          <Eyebrow n="04">{c.focus.eyebrow}</Eyebrow>
           <h3 id="p08-focus" className="mt-1 text-xl font-semibold text-gray-900 dark:text-white sm:text-2xl">{c.focus.heading}</h3>
           <p className="mt-2 text-sm leading-6 text-gray-700 dark:text-white/80 sm:text-base">{c.focus.intro}</p>
         </Reveal>
@@ -703,7 +834,7 @@ export default function P08Detail({
       {/* 04 Original Study Notes */}
       <section aria-labelledby="p08-notes">
         <Reveal>
-          <Eyebrow n="04">{c.notes.title}</Eyebrow>
+          <Eyebrow n="05">{c.notes.title}</Eyebrow>
           <h3 id="p08-notes" className="sr-only">{c.notes.title}</h3>
           <p className="mt-2 text-sm text-gray-500 dark:text-white/60">{c.notes.intro}</p>
         </Reveal>
@@ -733,7 +864,7 @@ export default function P08Detail({
       {/* 05 Key Learning Outcomes */}
       <section aria-labelledby="p08-outcomes">
         <Reveal>
-          <Eyebrow n="05">{c.outcomes.title}</Eyebrow>
+          <Eyebrow n="06">{c.outcomes.title}</Eyebrow>
           <h3 id="p08-outcomes" className="sr-only">{c.outcomes.title}</h3>
         </Reveal>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
