@@ -18,14 +18,14 @@ export const cvExperiences: Exp[] = [
       en: [
         'Compared retail prices of 10 products sold in Europe to guide product positioning and listing proposals',
         'Followed up with 33 prospects after K-Beauty Expo, securing 10 buyer meetings and 1 trial order',
-        'Built a buyer ordering page that cut response time for initial trial orders from 3 days to 1',
+        'Built a web-based pricing and ordering tool that cut the buyer communication cycle for a US$5,000 trial order from about 7 days to 2',
         'Reviewed EU CPNP documents and labels and supported fragrance allergen labeling and PPWR compliance',
         'Coordinated OEM/ODM projects and managed documents and shipping for a US$420K export to Poland',
       ],
       ko: [
         '유럽 유통 제품 10종 소매가 비교를 통해 자사 제품 포지셔닝 분석 및 입점 제안',
         'K-Beauty Expo 이후 잠재 바이어 33곳에 후속 연락해 상담 10건 및 테스트 오더 1건 확보',
-        '바이어용 주문 페이지 제작으로 초기 테스트 오더 대응 기간 3일 → 1일 단축',
+        '웹 기반 가격·주문 도구 제작으로 US$5,000 샘플 주문의 바이어 소통 기간 약 7일 → 2일 단축',
         'EU CPNP 자료 및 제품 표시사항 검토, 향료 알레르겐 표시·PPWR 대응',
         'OEM/ODM 프로젝트 조율 및 USD 420K 규모 폴란드 수출 프로젝트 문서·선적 일정 관리',
       ],

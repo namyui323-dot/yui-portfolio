@@ -353,7 +353,7 @@ const CONTENT = {
       title: '학습 여정',
       stages: [
         { icon: 'flask' as IconName, tag: '고등학교', items: ['효소를 통한 과학적 호기심', '생명과학Ⅱ — 수능'] },
-        { icon: 'cap' as IconName, tag: '대학교', items: ['해양바이오식품융합', '생화학', '유기화학', '미생물학', '분석화학'] },
+        { icon: 'cap' as IconName, tag: '대학교', items: ['해양바이오식품학과', '생화학', '유기화학', '미생물학', '분석화학'] },
         { icon: 'trend' as IconName, tag: '2026년 2월 – 현재', current: true, items: ['영어로 진행되는 생물학 과외', '영문 학습 자료 활용', '직장 생활과 병행한 학습'] },
       ],
     },
