@@ -133,6 +133,21 @@ const NOTES: Note[] = [
   { id: 'endo-oxytocin', src: `${P}hw-endo-oxytocin.png`, kind: 'hw',
     title: { en: 'Oxytocin & ADH', ko: '옥시토신과 ADH' },
     desc: { en: 'Posterior pituitary hormones: smooth muscle contraction and water reabsorption.', ko: '뇌하수체 후엽 호르몬: 평활근 수축과 수분 재흡수.' } },
+  { id: 'digest-canal', src: `${P}hw-digest-canal.png`, kind: 'hw',
+    title: { en: 'Alimentary canal', ko: '소화관의 구조' },
+    desc: { en: 'The alimentary canal from mouth to anus, with the accessory organs.', ko: '입에서 항문까지 이어지는 소화관과 부속 기관.' } },
+  { id: 'digest-saliva', src: `${P}hw-digest-saliva.png`, kind: 'hw',
+    title: { en: 'Saliva & salivary amylase', ko: '침과 침 아밀라아제' },
+    desc: { en: 'Amylase breaks starch into maltose; lysozyme and NaHCO₃ in saliva.', ko: '아밀라아제가 녹말을 엿당으로 분해, 침 속 라이소자임·NaHCO₃의 역할.' } },
+  { id: 'digest-stomach', src: `${P}hw-digest-stomach.png`, kind: 'hw',
+    title: { en: 'Parietal cells & intrinsic factor', ko: '벽세포와 내인성 인자' },
+    desc: { en: 'HCl secretion, and intrinsic factor for vitamin B12 absorption.', ko: '염산 분비와 비타민 B12 흡수에 필요한 내인성 인자.' } },
+  { id: 'digest-pancreas', src: `${P}hw-digest-pancreas.png`, kind: 'hw',
+    title: { en: 'Pancreatic exocrine enzymes', ko: '이자 외분비샘의 효소' },
+    desc: { en: 'Amylase, lipase and trypsinogen (activated by enterokinase).', ko: '아밀라아제, 리파아제, 트립시노겐(엔테로키나아제로 활성화).' } },
+  { id: 'digest-villi', src: `${P}hw-digest-villi.png`, kind: 'hw',
+    title: { en: 'Villi & absorption', ko: '융모와 흡수' },
+    desc: { en: 'Lacteal absorbs fat; the capillary bed absorbs the rest.', ko: '암죽관은 지방, 모세혈관은 나머지 영양소를 흡수.' } },
 ];
 const noteById = (id: string) => NOTES.find((n) => n.id === id)!;
 const indexOfNote = (id: string) => NOTES.findIndex((n) => n.id === id);
@@ -219,6 +234,7 @@ const AREAS: Area[] = [
       en: ['Enzymatic digestion', 'Role of bile in fat emulsification', 'Nutrient absorption through villi and microvilli'],
       ko: ['효소에 의한 소화 작용', '담즙의 지방 유화 작용', '융모와 미세융모를 통한 영양소 흡수'],
     },
+    notes: ['digest-canal', 'digest-saliva', 'digest-stomach', 'digest-pancreas', 'digest-villi'],
   },
 ];
 
