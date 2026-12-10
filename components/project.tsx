@@ -375,6 +375,21 @@ function ProjectModal({
     setMuted(v.muted);
   };
 
+  // 프로젝트를 연 채로 한국어/영어 전환 (모달이 화면을 덮어서 원래 언어 버튼이 가려지므로 여기에도 둠)
+  const switchLang = () => {
+    const next = ko ? 'en' : 'ko';
+    try {
+      document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
+    } catch {}
+    const u = new URL(window.location.href);
+    const forced = u.searchParams.has('lang') || u.searchParams.has('locale');
+    u.searchParams.delete('lang');
+    u.searchParams.delete('locale');
+    // 주소의 #project=… 는 그대로 남으므로, 새로고침 뒤에도 같은 프로젝트가 열려 있음
+    if (forced) window.location.replace(u.toString());
+    else window.location.reload();
+  };
+
   const btn = 'absolute top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80';
   const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
@@ -390,6 +405,14 @@ function ProjectModal({
         className="relative flex h-full w-full max-w-3xl flex-col overflow-hidden bg-white text-gray-900 shadow-2xl dark:bg-gray-900 dark:text-white/90 sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
+        <button
+          type="button"
+          onClick={switchLang}
+          aria-label={ko ? 'Switch to English' : '한국어로 보기'}
+          className={`${btn} z-20 right-[6.5rem] text-[13px] font-semibold`}
+        >
+          {ko ? 'EN' : '한'}
+        </button>
         <button type="button" onClick={copyLink} aria-label={ko ? '이 프로젝트 링크 복사' : 'Copy link to this project'} className={`${btn} z-20 right-[3.75rem]`}>
           {copied ? (
             <svg {...icon}><polyline points="20 6 9 17 4 12" /></svg>
