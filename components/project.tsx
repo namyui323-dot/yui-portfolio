@@ -260,6 +260,19 @@ function ProjectModal({
     window.setTimeout(() => setCopied(false), 1800);
   };
   zoomRef.current = zoom;
+  // 주소로 바로 열린 경우(클릭 없이 열림)에는 브라우저가 소리 있는 자동재생을 막음 → 소리를 끄고 재생
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !isVideoSrc(src)) return;
+    const p = v.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(() => { /* 사용자가 직접 재생 */ });
+      });
+    }
+  }, [src]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -426,6 +439,32 @@ function ProjectModal({
   );
 }
 
+// 주소에서 열어야 할 프로젝트 번호를 읽음: #project=p_01 (또는 #project/p_01, 인코딩된 형태) 와 ?project=p_01 둘 다 지원.
+// utm_source 같은 다른 주소 값이 붙어 있어도 영향 없음
+function readProjectKey(): string | null {
+  try {
+    const clean = (v: string) => v.toLowerCase().replace(/[^\w]+$/, '');
+    let h = window.location.hash.replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch { /* 그대로 사용 */ }
+    const m = h.match(/(?:^|[&?/])project(?:=|\/|:)([\w.-]+)/i);
+    if (m) return clean(m[1]);
+    const q = new URLSearchParams(window.location.search).get('project');
+    if (q) return clean(q);
+  } catch { /* noop */ }
+  return null;
+}
+
+// 주소에서 project 표시만 지움 (다른 값은 그대로 유지)
+function urlWithoutProject(): string {
+  const u = new URL(window.location.href);
+  u.searchParams.delete('project');
+  u.hash = /project/i.test(decodeURIComponentSafe(u.hash)) ? '' : u.hash;
+  return `${u.pathname}${u.search}${u.hash}`;
+}
+function decodeURIComponentSafe(v: string) {
+  try { return decodeURIComponent(v); } catch { return v; }
+}
+
 export default function Project({ id, translations, tags, imageUrl, imageLink, index }: ProjectProps) {
   const locale = useLocale() as 'en' | 'ko';
   const { title, description: rawDescription, detail: rawDetail } = translations[locale];
@@ -451,7 +490,7 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   const slug = (id ?? `project-${index + 1}`).toLowerCase();
   const hashKey = `#project=${slug}`;
   useEffect(() => {
-    const sync = () => setOpen(window.location.hash.toLowerCase() === hashKey);
+    const sync = () => setOpen(readProjectKey() === slug);
     sync();
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
@@ -459,12 +498,38 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', sync);
     };
-  }, [hashKey]);
+  }, [slug]);
   // 화면이 준비된 뒤에 파일을 찾아야 '없는 파일'을 제대로 감지할 수 있음
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const waiting = !mounted && candidates.length > 0;
-  const current = mounted ? candidates[tryIndex] : undefined;
+  // 파일 확인: 카드가 화면 아래에 있어도(지연 로딩) 상관없이, 실제로 있는 영상·이미지 파일만 후보로 남김.
+  // (예전에는 카드가 화면에 보여야 '없는 파일'을 알 수 있어서, 주소로 바로 들어오면 팝업에 깨진 이미지가 보였음)
+  // 브라우저 캐시를 쓰지 않고(no-store) 파일 형식(content-type)까지 확인하므로, 없는 파일에 대한 가짜 응답도 걸러냄
+  const needsProbe = !imageUrl && !!id;
+  const [probed, setProbed] = useState<string[] | null>(null);
+  useEffect(() => {
+    setTryIndex(0);
+    setProbed(null);
+    if (!needsProbe) return;
+    let alive = true;
+    const check = async (u: string) => {
+      try {
+        const r = await fetch(u, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) return false;
+        const ct = (r.headers.get('content-type') || '').toLowerCase();
+        return ct.startsWith('video/') || ct.startsWith('image/') || ct.startsWith('application/octet-stream');
+      } catch {
+        return true; // 확인에 실패하면 예전 방식(불러오기 오류 시 다음 후보)으로 처리
+      }
+    };
+    Promise.all(candidates.map((c) => check(c as string))).then((ok) => {
+      if (alive) setProbed(candidates.filter((_, i) => ok[i]) as string[]);
+    });
+    return () => { alive = false; };
+  }, [candidates, needsProbe]);
+  const list: typeof candidates = needsProbe ? probed ?? [] : candidates;
+  const waiting = (!mounted && candidates.length > 0) || (needsProbe && probed === null);
+  const current = mounted ? list[tryIndex] : undefined;
   const tryNext = () => setTryIndex((i) => i + 1);
   const src = typeof current === 'string' ? current : '';
   const isVideo = /\.(mp4|webm)(\?|$)/i.test(src);
@@ -478,7 +543,7 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   const openModal = () => {
     setOpen(true);
     try {
-      if (window.location.hash.toLowerCase() !== hashKey) {
+      if (readProjectKey() !== slug) {
         window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hashKey}`);
       }
     } catch { /* 주소 변경이 막힌 환경에서는 팝업만 열림 */ }
@@ -486,8 +551,8 @@ export default function Project({ id, translations, tags, imageUrl, imageLink, i
   const closeModal = () => {
     setOpen(false);
     try {
-      if (window.location.hash.toLowerCase().startsWith('#project=')) {
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      if (readProjectKey()) {
+        window.history.replaceState(null, '', urlWithoutProject());
       }
     } catch { /* noop */ }
   };
