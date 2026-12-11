@@ -312,7 +312,8 @@ const CONTENT = {
     },
     notes: {
       title: 'Original Study Notes',
-      intro: 'The handwritten notes are my own. They mix English terminology with Korean explanations.',
+      intro: 'The handwritten notes are my own. They mix English terminology with Korean explanations. Select a topic to open its notes.',
+      count: 'notes',
       view: 'View larger',
     },
     outcomes: {
@@ -371,7 +372,8 @@ const CONTENT = {
     },
     notes: {
       title: '원본 학습 노트',
-      intro: '직접 작성한 필기입니다. 영어 용어와 한국어 설명이 함께 쓰여 있습니다.',
+      intro: '직접 작성한 필기입니다. 영어 용어와 한국어 설명이 함께 쓰여 있습니다. 주제를 누르면 필기를 볼 수 있습니다.',
+      count: '장',
       view: '크게 보기',
     },
     outcomes: {
@@ -534,6 +536,71 @@ function Lightbox({
 /* ------------------------------------------------------------------ */
 /* 학습 분야 카드 (클릭 시 펼침)                                        */
 /* ------------------------------------------------------------------ */
+// 원본 노트를 학습 분야별로 묶어 접고 펼치는 목록
+const NOTE_FALLBACK: Record<string, string> = { 'diagram-ap': 'neuro', 'sa-node': 'cardio', 'av-delay': 'cardio', 'ecg-qrs': 'cardio', 'diagram-ecg': 'cardio' };
+const areaOfNote = (id: string) => AREAS.find((a) => a.notes?.includes(id))?.id ?? NOTE_FALLBACK[id];
+
+function NoteGroup({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenNote: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
+  const t = CONTENT[lang].notes;
+  const notes = NOTES.filter((n) => areaOfNote(n.id) === area.id);
+  if (!notes.length) return null;
+  const panelId = `p08-notes-${area.id}`;
+  return (
+    <div className="rounded-2xl border border-black/10 bg-white dark:border-white/10 dark:bg-white/5">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        className="flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+      >
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${area.focus ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-white/80'}`}>
+          <Icon name={area.icon} className="h-[18px] w-[18px]" />
+        </span>
+        <span className="min-w-0 flex-1 font-semibold text-gray-900 dark:text-white">{area.name[lang]}</span>
+        <span className="shrink-0 rounded-full bg-black/5 px-2.5 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-white/70">{notes.length} {t.count}</span>
+        <span className={`shrink-0 text-gray-400 transition-transform dark:text-white/40 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}>
+          <Icon name="down" className="h-5 w-5" />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            key="panel"
+            initial={reduce ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.25, ease: 'easeOut' }}
+            className="overflow-hidden"
+          >
+            <div className="grid grid-cols-2 gap-3 border-t border-black/5 p-4 dark:border-white/10 sm:grid-cols-3">
+              {notes.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => onOpenNote(n.id)}
+                  aria-label={`${t.view}: ${n.title[lang]}`}
+                  className="group/g block overflow-hidden rounded-lg border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={n.src} alt={n.title[lang]} loading="lazy" className="aspect-[4/3] w-full cursor-zoom-in bg-white object-cover object-top transition group-hover/g:opacity-90" />
+                  <span className="block px-2.5 py-2">
+                    <span className="block truncate text-xs font-medium text-gray-900 dark:text-white">{n.title[lang]}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-gray-500 dark:text-white/60">{n.desc[lang]}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function AreaCard({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenNote: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
@@ -838,25 +905,9 @@ export default function P08Detail({
           <h3 id="p08-notes" className="sr-only">{c.notes.title}</h3>
           <p className="mt-2 text-sm text-gray-500 dark:text-white/60">{c.notes.intro}</p>
         </Reveal>
-        <div className="mt-4 gap-4 sm:columns-2 lg:columns-2">
-          {NOTES.map((n) => (
-            <figure key={n.id} className="mb-4 break-inside-avoid">
-              <button
-                type="button"
-                onClick={() => openNote(n.id)}
-                aria-label={`${c.notes.view}: ${n.title[lang]}`}
-                className="block w-full overflow-hidden rounded-xl border border-black/10 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={n.src} alt={n.title[lang]} loading="lazy" className="h-auto w-full cursor-zoom-in transition hover:opacity-90" />
-              </button>
-              <figcaption className="mt-2">
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">{n.title[lang]}</span>
-                </span>
-                <span className="mt-0.5 block text-sm leading-6 text-gray-500 dark:text-white/60">{n.desc[lang]}</span>
-              </figcaption>
-            </figure>
+        <div className="mt-4 space-y-2.5">
+          {AREAS.map((a) => (
+            <NoteGroup key={a.id} area={a} lang={lang} onOpenNote={openNote} />
           ))}
         </div>
       </section>
