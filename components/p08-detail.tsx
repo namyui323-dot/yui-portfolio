@@ -583,7 +583,7 @@ function NoteGroup({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenN
                   type="button"
                   onClick={() => onOpenNote(n.id)}
                   aria-label={`${t.view}: ${n.title[lang]}`}
-                  className="group/g block overflow-hidden rounded-lg border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
+                  className="group/g block overflow-hidden rounded-lg border border-black/10 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={n.src} alt={n.title[lang]} loading="lazy" className="h-auto w-full cursor-zoom-in bg-white object-cover object-top transition group-hover/g:opacity-90" />
@@ -673,7 +673,7 @@ function AreaCard({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenNo
                           type="button"
                           onClick={() => onOpenNote(id)}
                           aria-label={`${CONTENT[lang].notes.view}: ${n.title[lang]}`}
-                          className="group/n block overflow-hidden rounded-lg border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
+                          className="group/n block overflow-hidden rounded-lg border border-black/10 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={n.src} alt={n.title[lang]} loading="lazy" className="h-auto w-full cursor-zoom-in bg-white object-contain transition group-hover/n:opacity-90" />
@@ -780,7 +780,7 @@ export default function P08Detail({
                     type="button"
                     onClick={() => openNote(id)}
                     aria-label={`${c.notes.view}: ${n.title[lang]}`}
-                    className="group/d block w-full overflow-hidden rounded-xl border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-white/10"
+                    className="group/d block w-full overflow-hidden rounded-xl border border-black/10 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-white/10"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={n.src} alt={n.title[lang]} loading="lazy" className={`w-full cursor-zoom-in bg-white object-cover transition group-hover/d:opacity-90 ${wide ? 'h-auto' : 'aspect-[3/4] object-top'}`} />
