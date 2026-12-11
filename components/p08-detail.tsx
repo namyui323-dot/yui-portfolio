@@ -576,7 +576,7 @@ function NoteGroup({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenN
             transition={{ duration: reduce ? 0 : 0.25, ease: 'easeOut' }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-2 gap-3 border-t border-black/5 p-4 dark:border-white/10 sm:grid-cols-3">
+            <div className="grid grid-cols-2 items-start gap-3 border-t border-black/5 p-4 dark:border-white/10 sm:grid-cols-3">
               {notes.map((n) => (
                 <button
                   key={n.id}
