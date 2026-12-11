@@ -586,7 +586,7 @@ function NoteGroup({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenN
                   className="group/g block overflow-hidden rounded-lg border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={n.src} alt={n.title[lang]} loading="lazy" className="aspect-[4/3] w-full cursor-zoom-in bg-white object-cover object-top transition group-hover/g:opacity-90" />
+                  <img src={n.src} alt={n.title[lang]} loading="lazy" className="h-auto w-full cursor-zoom-in bg-white object-cover object-top transition group-hover/g:opacity-90" />
                   <span className="block px-2.5 py-2">
                     <span className="block truncate text-xs font-medium text-gray-900 dark:text-white">{n.title[lang]}</span>
                     <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-gray-500 dark:text-white/60">{n.desc[lang]}</span>
@@ -676,7 +676,7 @@ function AreaCard({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenNo
                           className="group/n block overflow-hidden rounded-lg border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={n.src} alt={n.title[lang]} loading="lazy" className="aspect-[4/3] w-full cursor-zoom-in bg-white object-contain transition group-hover/n:opacity-90" />
+                          <img src={n.src} alt={n.title[lang]} loading="lazy" className="h-auto w-full cursor-zoom-in bg-white object-contain transition group-hover/n:opacity-90" />
                           <span className="block truncate px-2 py-1 text-[11px] text-gray-600 dark:bg-white/5 dark:text-white/70">{n.title[lang]}</span>
                         </button>
                       );
@@ -783,7 +783,7 @@ export default function P08Detail({
                     className="group/d block w-full overflow-hidden rounded-xl border border-black/10 bg-white text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-white/10"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={n.src} alt={n.title[lang]} loading="lazy" className={`w-full cursor-zoom-in bg-white object-cover transition group-hover/d:opacity-90 ${wide ? 'aspect-[4/3]' : 'aspect-[3/4] object-top'}`} />
+                    <img src={n.src} alt={n.title[lang]} loading="lazy" className={`w-full cursor-zoom-in bg-white object-cover transition group-hover/d:opacity-90 ${wide ? 'h-auto' : 'aspect-[3/4] object-top'}`} />
                     <span className="block truncate px-3 py-2 text-xs font-medium text-gray-700 dark:bg-white/5 dark:text-white/75">{n.title[lang]}</span>
                   </button>
                 );
@@ -888,7 +888,7 @@ export default function P08Detail({
                     className="mt-3 block w-full overflow-hidden rounded-lg border border-black/10 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-white/10"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={n.src} alt={n.title[lang]} loading="lazy" className="aspect-[4/3] w-full cursor-zoom-in object-contain transition hover:opacity-90" />
+                    <img src={n.src} alt={n.title[lang]} loading="lazy" className="h-auto w-full cursor-zoom-in object-contain transition hover:opacity-90" />
                   </button>
                 </article>
               </Reveal>
