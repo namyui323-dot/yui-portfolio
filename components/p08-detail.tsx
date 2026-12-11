@@ -664,7 +664,7 @@ function AreaCard({ area, lang, onOpenNote }: { area: Area; lang: Lang; onOpenNo
               {area.notes && (
                 <div className="mt-4">
                   <p className="text-xs font-semibold text-gray-500 dark:text-white/55">{t.notes}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="mt-2 grid grid-cols-2 items-start gap-2 sm:grid-cols-3">
                     {area.notes.map((id) => {
                       const n = noteById(id);
                       return (
