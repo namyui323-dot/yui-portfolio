@@ -83,14 +83,17 @@ export default function Experience({ items = experiencesData }: { items?: Experi
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
                   >
                     <div className="px-5 pb-5 pt-1 border-t border-black/5 dark:border-white/10 text-gray-700 dark:text-white/75 leading-relaxed">
+                      <div className={photo ? 'sm:flex sm:items-start sm:gap-5' : ''}>
+                      <div className="min-w-0 flex-1">
                       <p className="mt-3">{item.summary}</p>
                       <ul className="mt-3 flex flex-col gap-2 list-disc pl-5">
                         {item.points.map((pt) => (
                           <li key={pt}>{pt}</li>
                         ))}
                       </ul>
+                      </div>
                       {photo && (
-                        <figure className="mt-4 w-36 sm:w-40">
+                        <figure className="mt-4 w-36 shrink-0 sm:mt-3 sm:w-40">
                           <button
                             type="button"
                             onClick={() => setZoom({ src: photo.src, alt: photo.caption[lang] })}
@@ -103,6 +106,7 @@ export default function Experience({ items = experiencesData }: { items?: Experi
                           <figcaption className="mt-1 text-xs leading-5 text-gray-500 dark:text-white/50">{photo.caption[lang]}</figcaption>
                         </figure>
                       )}
+                      </div>
                       {item.url && (
                         <a
                           href={item.url}
