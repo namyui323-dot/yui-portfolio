@@ -16,23 +16,19 @@ export const cvExperiences: Exp[] = [
     },
     points: {
       en: [
-        'Compared retail prices of 10 products sold in Europe to guide product positioning and listing proposals',
-        'Followed up with 33 prospects after K-Beauty Expo, securing 10 buyer meetings and 1 trial order',
-        'Built a web-based pricing and ordering tool that cut the buyer communication cycle for a US$5,000 trial order from about 7 days to 2',
-        'Reviewed EU CPNP documents and labels and supported fragrance allergen labeling and PPWR compliance',
-        'Coordinated OEM/ODM projects and managed documents and shipping for a US$420K export to Poland',
+        'Built and ran an overseas buyer pipeline across 82 prospects in 31 countries, turning tailored proposals and weekly follow-ups into 1 trial order and 3 regular orders',
+        'Coordinated a US$420K export project to Poland, visualizing pallet-level allocation across two containers to help the buyer and manufacturer agree on the split-shipment plan',
+        'Developed a web-based pricing and ordering tool with a shopping cart and visual minimum order tracker, reducing buyer communication from approximately 7 days to 2 for a US$5K trial order',
       ],
       ko: [
-        '유럽 유통 제품 10종 소매가 비교를 통해 자사 제품 포지셔닝 분석 및 입점 제안',
-        'K-Beauty Expo 이후 잠재 바이어 33곳에 후속 연락해 상담 10건 및 테스트 오더 1건 확보',
-        '웹 기반 가격·주문 도구 제작으로 US$5,000 샘플 주문의 바이어 소통 기간 약 7일 → 2일 단축',
-        'EU CPNP 자료 및 제품 표시사항 검토, 향료 알레르겐 표시·PPWR 대응',
-        'OEM/ODM 프로젝트 조율 및 USD 420K 규모 폴란드 수출 프로젝트 문서·선적 일정 관리',
+        '31개국 82개 잠재 바이어 규모의 해외 바이어 파이프라인을 구축·운영하며, 맞춤 제안과 주간 후속 연락으로 테스트 오더 1건과 정규 오더 3건으로 연결',
+        'USD 420K 규모 폴란드 수출 프로젝트를 조율하며 컨테이너 2대의 팔레트 단위 적재 배분을 시각화해, 바이어와 제조사가 분할 선적 계획에 합의하도록 지원',
+        '장바구니와 최소 주문량 달성 현황 표시 기능을 갖춘 웹 기반 가격·주문 도구를 개발해, US$5K 테스트 오더의 바이어 소통 기간을 약 7일에서 2일로 단축',
       ],
     },
   },
   {
-    role: { en: 'Regulatory Affairs Associate (RA)', ko: '인허가(RA) 담당' },
+    role: { en: 'Regulatory Affairs Associate', ko: '인허가(RA) 담당' },
     company: { en: 'Cynosure Lutronic', ko: '사이노슈어 루트로닉' },
     date: { en: 'May 2025 - Jul 2025', ko: '2025.05 ~ 2025.07' },
     location: { en: 'South Korea', ko: '대한민국' },
@@ -43,27 +39,33 @@ export const cvExperiences: Exp[] = [
     },
     points: {
       en: [
-        'Helped draft FDA submissions and corrected inconsistencies in indications and intended use',
-        'Mapped MFDS requirements in Excel and checked regulatory documents for consistency',
-        'Shared notes on energy sources and tissue effects for XERF, Hollywood Spectra and 7 other devices',
+        'Supported FDA submission documentation by reviewing medical device indications and intended use for consistency; mapped Korean MFDS requirements in Excel',
+        'Created color-coded skin-layer diagrams mapping penetration depths, applicable wavelengths and target lesions of 9 aesthetic devices across the epidermis, dermis and deep dermis; helped RA colleagues compare devices outside their own assignments at a glance',
       ],
       ko: [
-        'FDA 제출 문서 작성 지원 및 문서 간 적응증·사용목적 불일치 검토·수정',
-        'MFDS 요구사항을 Excel로 매핑하고 규제 문서 간 정합성 점검',
-        '세르프(XERF)·할리우드 스펙트라 외 7종 기기의 에너지원과 피부층별 작용 원리를 정리해 팀 내 공유',
+        '의료기기 적응증·사용목적의 일관성을 검토해 FDA 제출 문서 작성을 지원하고, 한국 MFDS 요구사항을 Excel로 매핑',
+        '표피·진피·심부 진피에 걸쳐 미용기기 9종의 침투 깊이, 적용 파장, 대상 병변을 색으로 구분한 피부층 도식을 제작해, RA 동료들이 담당 외 기기도 한눈에 비교할 수 있도록 지원',
       ],
     },
   },
   {
-    role: { en: 'Quality Assurance (QA) Intern', ko: '품질보증(QA) 인턴' },
+    role: { en: 'Quality Assurance Intern', ko: '품질보증(QA) 인턴' },
     company: { en: 'PharmaResearch', ko: '파마리서치' },
     date: { en: 'Jan 2025 - Feb 2025', ko: '2025.01 ~ 2025.02' },
     location: { en: 'South Korea', ko: '대한민국' },
     url: 'https://www.pharmaresearch.co.kr',
     summary: { en: 'Regenerative medicine and skin booster company.', ko: '재생의학·스킨부스터 기업' },
     points: {
-      en: ['Supported ESPR review and QA checklist work and studied the properties of PDRN and PN ingredients'],
-      ko: ['ESPR 법령·QA 체크리스트 지원 및 PDRN·PN 원료 특성 학습'],
+      en: [
+        'Supported labeling reviews and prepared labeling compliance checklists',
+        'Built an article-by-article Excel map of the EU Ecodesign for Sustainable Products Regulation (ESPR) as a learning and reference tool for the QA team',
+        'Proposed a 3D tour of four manufacturing sites and a digital twin concept for remote monitoring',
+      ],
+      ko: [
+        '라벨링 검토를 지원하고 라벨링 적합성 체크리스트 작성',
+        'EU 에코디자인 규정(ESPR)을 조항별로 정리한 Excel 맵을 만들어 QA팀의 학습·참고 자료로 제공',
+        '제조 현장 4곳의 3D 투어와 원격 모니터링용 디지털 트윈 개념 제안',
+      ],
     },
   },
 ];
