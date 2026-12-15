@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { useLocale } from 'next-intl';
 import { projectsData } from '@/lib/data';
 import P08Detail from './p08-detail';
+import { ICONS } from '@/lib/icons';
 
 type ProjectProps = (typeof projectsData)[number] & { index: number };
 
@@ -246,7 +247,28 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
           </figure>,
         );
       }
-      if (l.startsWith('- ')) {
+      if (l.startsWith('- '))
+            if (l.startsWith('@ ')) {
+        flush();
+        const [label, list = ''] = l.slice(2).split('|');
+        const keys = list.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+        return void cur().nodes.push(
+          <div key={`t${cur().nodes.length}`} className="flex flex-wrap items-center gap-2">
+            {label.trim() && <span className="text-sm font-medium text-gray-500 dark:text-white/60">{label.trim()}</span>}
+            {keys.map((k) => {
+              const ic = ICONS[k];
+              if (!ic) return null;
+              const Icon = ic.icon;
+              return (
+                <span key={k} className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800 dark:bg-white/10 dark:text-white/90">
+                  <Icon size={16} color={ic.color} />
+                  {k.charAt(0).toUpperCase() + k.slice(1)}
+                </span>
+              );
+            })}
+          </div>,
+        );
+      }{
         if (metrics.length || layers.length) flush();
         return void bullets.push(l.slice(2));
       }
