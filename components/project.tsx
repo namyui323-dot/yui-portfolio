@@ -247,8 +247,7 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
           </figure>,
         );
       }
-      if (l.startsWith('- '))
-            if (l.startsWith('@ ')) {
+      if (l.startsWith('@ ')) {
         flush();
         const [label, list = ''] = l.slice(2).split('|');
         const keys = list.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -268,7 +267,8 @@ function renderDetail(text: string, onZoom?: (src: string, alt: string) => void)
             })}
           </div>,
         );
-      }{
+           }
+      if (l.startsWith('- ')) {
         if (metrics.length || layers.length) flush();
         return void bullets.push(l.slice(2));
       }
