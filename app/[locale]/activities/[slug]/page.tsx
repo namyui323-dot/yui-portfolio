@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const locale = await getLocale();
   const a = (await getActivities(locale)).find((x) => x.slug === slug);
   if (!a) return {};
-  const first = a.photos[0] ? toImageUrl(a.photos[0]) : undefined;
+  const first = a.cover;
   const desc = (a.description.split(/\n/).map((l) => l.trim()).find((l) => l && !/^(#|-|!|\[)/.test(l)) ?? '').slice(0, 160);
   return {
     title: a.title,
