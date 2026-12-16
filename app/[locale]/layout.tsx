@@ -25,8 +25,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: t('title'),
       description: t('description'),
       type: 'website',
-      images: ['/projects/brand-deck.jpg'],
+      // 링크 미리보기 대표 사진 (링크드인·카톡 등). 프로젝트별 사진은 app/[locale]/project/[id]/page.tsx 참고
+      images: [{ url: '/projects/og/home.jpg', width: 1200, height: 630 }],
     },
+    twitter: { card: 'summary_large_image', images: ['/projects/og/home.jpg'] },
   };
   
 }
