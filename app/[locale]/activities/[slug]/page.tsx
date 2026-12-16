@@ -9,6 +9,19 @@ import InlineGallery, { type InlineImage } from '@/components/inline-gallery';
 import RouteMap from '@/components/route-map';
 
 export const revalidate = 60;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const locale = await getLocale();
+  const a = (await getActivities(locale)).find((x) => x.slug === slug);
+  if (!a) return {};
+  const first = a.photos[0] ? toImageUrl(a.photos[0]) : undefined;
+  const desc = (a.description.split(/\n/).map((l) => l.trim()).find((l) => l && !/^(#|-|!|\[)/.test(l)) ?? '').slice(0, 160);
+  return {
+    title: a.title,
+    description: desc,
+    openGraph: { title: a.title, description: desc, ...(first ? { images: [first] } : {}) },
+  };
+}
 
 // ───────── 시트 description 칸 쓰는 법 ─────────
 //   ## 소제목              → 소제목 (항상 보임)
