@@ -196,6 +196,7 @@ export async function getSkills(locale: string = 'en'): Promise<Skill[]> {
       icon: r.icon ? r.icon.toLowerCase() : undefined,
       color: r.color || undefined,
       badge: r.badge || undefined,
+            group: (lg === 'ko' && r.group_ko) || r.group || undefined,
     })) as Skill[];
 }
 
