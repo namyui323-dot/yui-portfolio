@@ -17,7 +17,18 @@ const inter = Inter({ subsets: ['latin'] });
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'site' });
-  return { title: t('title'), description: t('description') };
+  return {
+    metadataBase: new URL('https://yui-portfolio-n7rd.vercel.app'),
+    title: t('title'),
+    description: t('description'),
+    openGraph: {
+      title: t('title'),
+      description: t('description'),
+      type: 'website',
+      images: ['/projects/brand-deck.jpg'],
+    },
+  };
+  
 }
 
 interface LayoutProps {
