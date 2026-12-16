@@ -50,6 +50,7 @@ export default async function Layout({ children, params }: LayoutProps) {
               <Footer />
               <LanguageSelector />
               <ThemeSwitch />
+                            <Analytics />
             </ActiveSectionContextProvider>
           </ThemeContextProvider>
         </body>
