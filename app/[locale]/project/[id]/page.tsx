@@ -14,12 +14,16 @@ export const revalidate = 60;
 
 const SITE = 'https://yui-portfolio-n7rd.vercel.app';
 
-async function exists(path: string) {
+// 사진이 있으면 주소에 버전(?v=…)을 붙여서 돌려줌. 사진을 바꾸면 버전이 바뀌어
+// 링크드인·카톡이 예전 사진을 기억하지 않고 새로 읽어 감
+async function versioned(path: string) {
   try {
-    const res = await fetch(`${SITE}${path}`, { method: 'HEAD', next: { revalidate: 3600 } });
-    return res.ok;
+    const res = await fetch(`${SITE}${path}`, { method: 'HEAD', next: { revalidate: 300 } });
+    if (!res.ok) return undefined;
+    const tag = (res.headers.get('etag') ?? res.headers.get('last-modified') ?? '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+    return tag ? `${path}?v=${tag}` : path;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -50,9 +54,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const sheetImage =
     typeof project.imageUrl === 'string' && !/\.(mp4|webm)$/i.test(project.imageUrl) ? project.imageUrl : undefined;
-  const image = (await exists(`/projects/og/${ID}.jpg`))
-    ? `/projects/og/${ID}.jpg`
-    : sheetImage ?? '/projects/og/home.jpg';
+  const image =
+    (await versioned(`/projects/og/${ID}.jpg`)) ?? sheetImage ?? (await versioned('/projects/og/home.jpg')) ?? '/projects/og/home.jpg';
 
   return {
     title,
