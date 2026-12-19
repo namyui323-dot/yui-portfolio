@@ -9,6 +9,7 @@ import { HiDownload } from 'react-icons/hi';
 import { useSectionInView } from '@/lib/hooks';
 import { useActiveSectionContext } from '@/context/active-section-context';
 import { useTranslations } from 'next-intl';
+import { trackEvent } from '@/lib/gtag';
 
 
 export default function Intro() {
@@ -74,6 +75,13 @@ className="object-cover object-top transition duration-700 group-hover:scale-105
               // 새 탭에서 PDF를 바로 열어 보여줌 (브라우저마다 '다운로드'가 조용히 막히거나 안 보이는 문제 방지)
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent('cv_download', {
+                  file_name: 'Yui_CV',
+                  link_url: CV_FILE,
+                  transport_type: 'beacon',
+                })
+              }
               className="group flex items-center gap-2 rounded-full bg-white px-6 py-3 outline-none transition hover:scale-105 focus:scale-105 active:scale-100 borderBlack dark:bg-white/10"
             >
               {t('downloadCvButton')}
