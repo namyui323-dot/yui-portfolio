@@ -10,6 +10,8 @@ import { notFound } from 'next/navigation';
 import { getMessages, getTranslations } from 'next-intl/server';
 import LanguageSelector from '@/components/locale/LanguageSelector';
 import { Analytics } from '@vercel/analytics/next';
+import Script from 'next/script';
+import { GA_MEASUREMENT_ID } from '@/lib/gtag';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -63,7 +65,22 @@ export default async function Layout({ children, params }: LayoutProps) {
               <Footer />
               <LanguageSelector />
               <ThemeSwitch />
-                            <Analytics />
+              {GA_MEASUREMENT_ID && (
+                <>
+                  {/* Google Analytics 4 (gtag.js) — 방문자 수·페이지뷰·CV 다운로드 이벤트 수집 */}
+                  <Script
+                    src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+                    strategy="afterInteractive"
+                  />
+                  <Script id="ga4-init" strategy="afterInteractive">
+                    {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');`}
+                  </Script>
+                </>
+              )}
+              <Analytics />
             </ActiveSectionContextProvider>
           </ThemeContextProvider>
         </body>
